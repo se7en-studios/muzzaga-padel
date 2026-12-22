@@ -140,10 +140,6 @@ function diferida(id, cargar, { margen = MARGEN, alQuedarQuieta = false } = {}) 
 }
 
 export const CamarasSection = diferida("camaras", () => import("./CamarasSection"));
-export const ClubRecorrido = diferida("recorrido", () => import("./ClubRecorrido"), {
-  margen: "250% 0px",
-  alQuedarQuieta: true,
-});
 export const AmenitiesSection = diferida("instalaciones", () => import("./AmenitiesSection"));
 export const HomeTorneosTeaser = diferida("torneos", () => import("./HomeTorneosTeaser"));
 export const ClubToolsSection = diferida("herramientas", () => import("./ClubToolsSection"));
