@@ -70,6 +70,12 @@
 
     return {
       bloom,
+      // mismo formato que el lienzo de la escena, en 4×4: para compilar los materiales sin dibujar a pantalla completa
+      lienzoChico() {
+        const t = new THREE.WebGLMultisampleRenderTarget(4, 4, { type: THREE.HalfFloatType, format: THREE.RGBAFormat });
+        t.samples = rt.samples;
+        return t;
+      },
       render() {
         fin.uniforms.exposure.value = ctx.exposure();
         composer.render();

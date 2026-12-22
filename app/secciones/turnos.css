@@ -1174,11 +1174,13 @@
   text-shadow: none;
 }
 
-/* "Reservar" como texto azul (6,1:1 sobre blanco), no como pastilla. */
+/* "Reservar" en una pastilla celeste con letra azul: se ve que es un botón
+   sin volver a la textura de cancha en cada celda. */
 .booking-matrix-container .booking-matrix-row .booking-slot:not(:disabled):not(.selected) .slot-badge {
-  padding: 0;
+  padding: 6px 14px;
   border: 0;
-  background: none;
+  border-radius: 999px;
+  background: rgba(35, 80, 214, 0.09);
   box-shadow: none;
   color: #2350d6;
   font-size: 14px;
@@ -1200,6 +1202,14 @@
 /* Compu: una sola línea. Cancha a la izquierda; a la derecha "Reservar →"
    y, solo en la tarifa pico distinta de la general, el precio. */
 @media (min-width: 641px) {
+  /* Al pasar el mouse la pastilla se llena de azul. */
+  @media (hover: hover) {
+    .booking-matrix-container .booking-matrix-row .booking-slot:not(:disabled):not(.selected):hover .slot-badge {
+      background: #2350d6;
+      color: #fff;
+    }
+  }
+
   .booking-matrix-container .booking-matrix-row .booking-slot:not(:disabled):not(.selected) {
     grid-template-columns: 1fr auto auto;
     grid-template-rows: auto;

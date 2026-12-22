@@ -1,0 +1,147 @@
+/* Navidad (solo home, hasta el 6 de enero). Para sacarlo del código: borrar
+   este archivo, Navidad.jsx y sus usos en app/page.js. */
+
+/* Rojo en lugar del naranja de marca, verde pino en los fondos oscuros. */
+body:has(.navidad) {
+  --color-accent-orange: #c8102e;
+  --color-accent-orange-text: #b00e29;
+  --color-accent-orange-hover: #a50d26;
+  --color-accent-orange-subtle: #fdf0f1;
+  --color-accent-orange-border: #efb9c0;
+  --accent-orange: #c8102e;
+  --accent-orange-hover: #a50d26;
+  --accent-linear: #c8102e;
+  --accent-linear-hover: #a50d26;
+  --btn-naranja: #c8102e;
+  --btn-naranja-hover: #a50d26;
+  --orange-glow: rgba(200, 16, 46, 0.45);
+  --night: #0b1f16;
+  --color-surface-dark: #0f2a1d;
+}
+
+@media (prefers-color-scheme: dark) {
+  body:has(.navidad) {
+    --color-accent-orange-text: #ff8b97;
+    --color-accent-orange-subtle: #2a1218;
+    --color-accent-orange-border: #6e2530;
+  }
+}
+
+/* Nieve: solo transform, para no trabar el celular. */
+.navidad {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.navidad i {
+  position: absolute;
+  top: -12px;
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  /* Copo difuso: el borde azulado lo deja ver sobre fondo blanco. */
+  background: radial-gradient(circle, #fff 35%, rgba(150, 190, 225, 0.6) 55%, transparent 72%);
+  opacity: 0.9;
+  animation: nieve var(--t) linear var(--d) infinite;
+}
+
+@keyframes nieve {
+  50% {
+    transform: translate3d(24px, 55vh, 0);
+  }
+  100% {
+    transform: translate3d(-8px, calc(100vh + 24px), 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navidad {
+    display: none;
+  }
+}
+
+/* Guirnalda de luces: cuelga del header arriba de todo y se va con el scroll
+   (fija tapaba los títulos). */
+.navidad-luces {
+  position: absolute;
+  z-index: 99;
+  top: 74px;
+  left: 0;
+  right: 0;
+  height: 40px;
+  background: url("/img/navidad/luces.svg") repeat-x center top;
+  pointer-events: none;
+}
+
+/* Nieve acumulada sobre el pie y sobre el tablero de turnos del hero. */
+body:has(.navidad) .pie-sitio::before {
+  z-index: 0;
+  inset: 0 0 auto;
+  height: 44px;
+  border: 0;
+  border-radius: 0;
+  opacity: 1;
+  background: url("/img/navidad/nieve.svg") repeat-x center top;
+}
+
+body:has(.navidad) .hero-v2-board::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: -7px;
+  left: 6px;
+  right: 6px;
+  height: 22px;
+  border-radius: 12px 12px 0 0;
+  background: url("/img/navidad/nieve.svg") repeat-x left top / auto 22px;
+  filter: drop-shadow(0 3px 4px rgba(4, 10, 32, 0.45));
+  pointer-events: none;
+}
+
+/* Los naranjas escritos a mano en otras hojas, para que no queden mezclados
+   con el rojo. */
+body:has(.navidad) .ticker {
+  color: #fff;
+}
+
+body:has(.navidad) .scroll-progress-fill {
+  background: linear-gradient(90deg, #a50d26, #e0203c 70%, #ffc53d);
+  box-shadow: 0 0 8px rgba(224, 32, 60, 0.55);
+}
+
+body:has(.navidad) #instalaciones .ig-wrap {
+  --ig-naranja: #e0203c;
+}
+
+/* Gorro de Papá Noel sobre la gorra de la mascota; flota igual que ella. */
+body:has(.navidad) .hero-mascot-tilt {
+  position: relative;
+  width: fit-content;
+}
+
+body:has(.navidad) .hero-mascot-tilt::after {
+  content: "";
+  position: absolute;
+  left: 29%;
+  top: -2%;
+  rotate: 8deg;
+  width: 46%;
+  aspect-ratio: 120 / 90;
+  background: url("/img/navidad/gorro.svg") no-repeat center / contain;
+  transform-origin: center bottom;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body:has(.navidad) .hero-mascot-tilt::after {
+    animation: mascotFloat 4.2s var(--ease-mascota) infinite;
+  }
+}
+
+/* Título del hero en dorado y rojo. */
+body:has(.navidad) .hero-line-accent {
+  background-image: linear-gradient(100deg, #ffe08a 0%, #ffc53d 40%, #ff4d5e 100%);
+}

@@ -57,6 +57,7 @@ import { CLUB_INFO } from "../data/club";
 import { todayInClub } from "../lib/booking";
 import { FAQS } from "../data/faq";
 import HeroVideo from "../components/HeroVideo";
+import Navidad from "../components/Navidad";
 
 export const metadata = {
   alternates: { canonical: "/" },
@@ -99,6 +100,8 @@ export const viewport = {
 };
 
 export default async function Home() {
+  // Decoración navideña: se apaga sola el 6 de enero (la home se regenera cada 5 min).
+  const navidad = todayInClub() < "2027-01-06";
   const [config, { photos, location }, menu, openTournaments] = await Promise.all([
     getClubConfig(),
     getSiteContent(),
@@ -117,6 +120,7 @@ export default async function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c") }}
       />
+      {navidad && <Navidad />}
       <ScrollProgress />
       <SiteHeader />
 
@@ -147,7 +151,7 @@ export default async function Home() {
             <LiveWeatherRadar schedule={config.schedule} blockedDates={config.blockedDates} />
 
             <p className="hero-kicker">
-              <span className="hero-kicker-line" /> Club de pádel · Catriel, Río Negro
+              <span className="hero-kicker-line" /> {navidad ? "¡Felices fiestas!" : "Club de pádel"} · Catriel, Río Negro
             </p>
 
             <h1 className="hero-night-title">
@@ -228,7 +232,7 @@ export default async function Home() {
         <div className="ticker-track">
           {[0, 1].map((k) => (
             <div className="ticker-group" key={k}>
-              {TICKER_ITEMS.map((t) => (
+              {(navidad ? ["🎄 Felices fiestas", ...TICKER_ITEMS] : TICKER_ITEMS).map((t) => (
                 <span key={t} className="ticker-item">
                   {t}
                   <span className="ticker-ball" />

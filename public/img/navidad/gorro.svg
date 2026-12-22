@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360" viewBox="0 0 240 180">
+<defs>
+<radialGradient id="r" cx="38%" cy="28%" r="80%"><stop offset="0" stop-color="#ff4a52"/><stop offset=".45" stop-color="#d3101f"/><stop offset="1" stop-color="#6d0510"/></radialGradient>
+<radialGradient id="w" cx="38%" cy="28%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".65" stop-color="#eeeae4"/><stop offset="1" stop-color="#b9b1a9"/></radialGradient>
+<linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#eeeae4"/><stop offset="1" stop-color="#b3aaa2"/></linearGradient>
+<filter id="felpa" x="-20%" y="-40%" width="140%" height="180%"><feTurbulence type="fractalNoise" baseFrequency=".22" numOctaves="3" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="11" xChannelSelector="R" yChannelSelector="G" result="d"/><feTurbulence type="fractalNoise" baseFrequency=".5" numOctaves="2" seed="9"/><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .4  0 0 0 0 .36  .9 0 0 0 -.3"/><feComposite in2="d" operator="in"/><feComposite in2="d" operator="over"/></filter>
+<filter id="pano" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .5 0 0 0 -.15"/><feComposite in2="SourceGraphic" operator="in"/><feComposite in2="SourceGraphic" operator="over"/></filter>
+<filter id="s"><feGaussianBlur stdDeviation="4"/></filter>
+</defs>
+<ellipse cx="120" cy="160" rx="100" ry="14" fill="#000" opacity=".35" filter="url(#s)"/>
+<path d="M32 144C42 88 72 30 122 17C160 8 196 25 208 58C215 77 216 96 219 112L199 117C193 98 186 83 174 76C184 96 196 120 206 144C150 160 88 160 32 144Z" fill="url(#r)" filter="url(#pano)"/>
+<g fill="none" stroke-linecap="round" filter="url(#s)">
+<path d="M174 76C160 55 135 48 110 52" stroke="#5a0410" stroke-width="9" opacity=".75"/>
+<path d="M60 135C72 100 88 70 112 45" stroke="#ff7a7a" stroke-width="10" opacity=".45"/>
+<path d="M176 82C184 100 190 118 196 140" stroke="#5a0410" stroke-width="10" opacity=".6"/>
+</g>
+<g filter="url(#felpa)">
+<path d="M26 133C80 118 160 118 214 133C228 137 228 164 214 168C160 156 80 156 26 168C12 164 12 137 26 133Z" fill="url(#b)"/>
+<circle cx="211" cy="121" r="23" fill="url(#w)"/>
+</g>
+</svg>
