@@ -7,7 +7,6 @@ import HomeCantinaTeaser from "../components/HomeCantinaTeaser";
 // que usa el carrusel de Instalaciones) se baja recién al acercarse.
 import {
   CamarasSection,
-  ClubRecorrido,
   AmenitiesSection,
   HomeTorneosTeaser,
   ClubToolsSection,
@@ -28,7 +27,6 @@ import MapaRuta from "../components/MapaRuta";
 import { WhatsAppLogo, WazeLogo } from "../components/BrandLogos";
 import "./landing.css";
 import "./fondo-cancha.css";
-import "../components/ClubRecorrido.css"; // acá y no en el componente (diferido): el HTML del servidor llega con estilos
 import "./secciones/hero.css";
 import "./secciones/hero-v2.css";
 import "./secciones/turnos.css";
@@ -307,9 +305,6 @@ export default async function Home() {
         }))}
         beelupUrl={config.beelupUrl}
       />
-
-      {/* RECORRIDO 3D POR SCROLL (después del loop de cámaras) */}
-      <ClubRecorrido />
 
       {/* Testimonios: fuera hasta tener reseñas reales con nombre y foto (o
           las de Google). El componente queda en components/. */}
