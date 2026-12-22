@@ -2727,3 +2727,11 @@ html:has(#turnos) body {
     display: none;
   }
 }
+
+/* Menos aire entre secciones: dos rellenos de 96 px seguidos dejaban media
+   pantalla vacía en la compu. */
+@media (min-width: 901px) {
+  :where(#top ~ *) {
+    --spacing-section: 68px;
+  }
+}
