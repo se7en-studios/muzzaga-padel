@@ -72,6 +72,40 @@ function TorneoThumb({ src, alt, label, sizes = "(max-width: 640px) 45vw, 160px"
   );
 }
 
+/** Foto del podio: la imagen entera y, debajo, la medalla y la leyenda. */
+function PodioFicha({ photo, n }) {
+  const openLightbox = useLightbox();
+  const medal = medalla(photo.label);
+  return (
+    <figure className={`tg-ficha${medal ? ` is-${medal}` : ""}`} style={{ "--n": Math.min(n, 5) }}>
+      <button
+        type="button"
+        className="torneo-thumb tg-thumb"
+        onClick={() => openLightbox(photo.src, photo.alt)}
+        aria-label={`Ampliar foto: ${photo.label || photo.alt}`}
+      >
+        <Image
+          src={photo.src}
+          alt={photo.alt}
+          fill
+          loading="lazy"
+          sizes="(max-width: 640px) 46vw, (max-width: 1279px) 50vw, 520px"
+        />
+      </button>
+      {(medal || photo.label) && (
+        <figcaption className="tg-ficha-pie">
+          {medal && (
+            <span className={`tg-medalla is-${medal}`} aria-hidden="true">
+              {PUESTO[medal]}
+            </span>
+          )}
+          {photo.label && <span className="tg-ficha-texto">{photo.label}</span>}
+        </figcaption>
+      )}
+    </figure>
+  );
+}
+
 /** Un torneo del historial: placa con el nombre, el podio y la fecha en fotos. */
 function TorneoBlock({ torneo }) {
   const { name, categories, title, jugadores, ganadores } = torneo;
@@ -94,15 +128,9 @@ function TorneoBlock({ torneo }) {
         {ganadores.length > 0 && (
           <>
             <p className="tg-sub">Podio</p>
-            <div className="tg-podio">
-              {ganadores.map((photo) => (
-                <TorneoThumb
-                  key={photo.id}
-                  src={photo.src}
-                  alt={photo.alt}
-                  label={photo.label}
-                  sizes="(max-width: 640px) 46vw, (min-width: 1280px) 340px, 270px"
-                />
+            <div className="tg-podio" data-n={Math.min(ganadores.length, 3)}>
+              {ganadores.map((photo, n) => (
+                <PodioFicha key={photo.id} photo={photo} n={n} />
               ))}
             </div>
           </>

@@ -1,5 +1,6 @@
-/* Navidad (solo home, hasta el 6 de enero). Para sacarlo del código: borrar
-   este archivo, Navidad.jsx y sus usos en app/page.js. */
+/* Navidad (home y /torneos). Se prende y se apaga en lib/navidad.js. Para sacarlo
+   del código: borrar este archivo, Navidad.jsx, lib/navidad.js y sus usos
+   en app/page.js, app/torneos/page.js y components/Mascota.jsx. */
 
 /* Rojo en lugar del naranja de marca, verde pino en los fondos oscuros. */
 body:has(.navidad) {
@@ -27,33 +28,71 @@ body:has(.navidad) {
   }
 }
 
-/* Nieve: solo transform, para no trabar el celular. */
+/* ---------- Nieve ----------
+   Tres planos (lejos, medio, cerca) con tamaño, velocidad, deriva y
+   desenfoque distintos. Dos animaciones por copo, las dos en el compositor:
+   `translate` lo baja a velocidad pareja y `transform` lo mece de costado.
+
+   Va en z-index 1: por encima de los fondos de las secciones y por DEBAJO
+   de su contenido (los .container de la home están en z-index 2 o más, la
+   tira en 3, el header en 100). No tapa textos, tarjetas, precios, fechas
+   ni botones, y además no recibe clics. */
 .navidad {
   position: fixed;
   inset: 0;
-  z-index: 90;
+  z-index: 1;
   overflow: hidden;
   pointer-events: none;
+  contain: strict;
+}
+
+/* Instalaciones y el pie arman su propia pila (isolation): sin esto la
+   nieve pasaría por delante de su contenido. Así pasa por detrás. */
+body:has(.navidad) #instalaciones,
+body:has(.navidad) .pie-sitio {
+  z-index: 2;
 }
 
 .navidad i {
   position: absolute;
-  top: -12px;
+  top: -24px;
   width: var(--s);
   height: var(--s);
   border-radius: 50%;
   /* Copo difuso: el borde azulado lo deja ver sobre fondo blanco. */
   background: radial-gradient(circle, #fff 35%, rgba(150, 190, 225, 0.6) 55%, transparent 72%);
-  opacity: 0.9;
-  animation: nieve var(--t) linear var(--d) infinite;
+  animation:
+    nieveCae var(--t) linear var(--d) infinite,
+    nieveDeriva var(--w) ease-in-out var(--d) infinite alternate;
 }
 
-@keyframes nieve {
-  50% {
-    transform: translate3d(24px, 55vh, 0);
+.navidad .copo-lejos {
+  opacity: 0.55;
+}
+
+.navidad .copo-medio {
+  opacity: 0.85;
+}
+
+/* Fuera de foco, como lo que pasa pegado a la cámara. */
+.navidad .copo-cerca {
+  opacity: 0.6;
+  background: radial-gradient(circle, #fff 20%, rgba(170, 200, 230, 0.55) 48%, transparent 70%);
+  filter: blur(2px);
+}
+
+@keyframes nieveCae {
+  to {
+    translate: 0 calc(100vh + 48px);
   }
-  100% {
-    transform: translate3d(-8px, calc(100vh + 24px), 0);
+}
+
+@keyframes nieveDeriva {
+  from {
+    transform: translateX(calc(var(--dx) * -1));
+  }
+  to {
+    transform: translateX(var(--dx));
   }
 }
 
@@ -63,17 +102,137 @@ body:has(.navidad) {
   }
 }
 
-/* Guirnalda de luces: cuelga del header arriba de todo y se va con el scroll
-   (fija tapaba los títulos). */
+/* ---------- Guirnalda de luces ----------
+   Cuelga del header y se va con el scroll (fija tapaba los títulos). El
+   dibujo (cable, casquillos, vidrio) es un SVG quieto; lo único que se
+   anima es la opacidad del halo de cada bombita. */
 .navidad-luces {
   position: absolute;
   z-index: 99;
-  top: 74px;
+  top: 72px;
   left: 0;
   right: 0;
-  height: 40px;
-  background: url("/img/navidad/luces.svg") repeat-x center top;
+  height: 66px;
+  display: flex;
+  overflow: hidden;
   pointer-events: none;
+}
+
+.navidad-luces-defs {
+  position: absolute;
+}
+
+.navidad-tramo {
+  position: relative;
+  flex: none;
+  width: 520px;
+  height: 62px;
+}
+
+.navidad-tramo svg {
+  display: block;
+  overflow: visible;
+}
+
+/* Solo se dibujan (y se animan) los tramos que entran en la pantalla. */
+.navidad-tramo:nth-child(n + 4) {
+  display: none;
+}
+
+@media (min-width: 701px) {
+  .navidad-tramo:nth-child(4) {
+    display: block;
+  }
+}
+
+@media (min-width: 1041px) {
+  .navidad-tramo:nth-child(5) {
+    display: block;
+  }
+}
+
+@media (min-width: 1561px) {
+  .navidad-tramo:nth-child(6) {
+    display: block;
+  }
+}
+
+@media (min-width: 2081px) {
+  .navidad-tramo:nth-child(7),
+  .navidad-tramo:nth-child(8) {
+    display: block;
+  }
+}
+
+@media (min-width: 3121px) {
+  .navidad-tramo:nth-child(9) {
+    display: block;
+  }
+}
+
+/* Celu: más chica y pegada al header, para no llegar al cartel de
+   "Abierto / Cerrado". */
+@media (max-width: 768px) {
+  .navidad-luces {
+    /* zoom también achica el top y el alto: 108 × 0,55 = 59 px reales. Las
+       bombitas terminan en 93 px y el cartel de estado empieza en 100. */
+    top: 108px;
+    zoom: 0.55;
+  }
+}
+
+/* Halo cálido y corto: no pasa de unos 20 px alrededor del vidrio. */
+.nl-halo {
+  position: absolute;
+  width: 46px;
+  height: 46px;
+  margin: -23px 0 0 -23px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 244, 214, 0.5) 0,
+    var(--nl-color) 26%,
+    transparent 68%
+  );
+  opacity: 0.75;
+}
+
+.nl-rojo {
+  --nl-color: rgba(255, 74, 58, 0.42);
+}
+
+.nl-ambar {
+  --nl-color: rgba(255, 184, 46, 0.42);
+}
+
+.nl-verde {
+  --nl-color: rgba(72, 214, 128, 0.36);
+}
+
+.nl-azul {
+  --nl-color: rgba(86, 160, 255, 0.4);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Cada bombita respira a su ritmo (3,6 a 6,2 s) y arranca desfasada. */
+  .nl-halo {
+    animation: nlBrillo var(--t) ease-in-out var(--d) infinite;
+  }
+
+  /* Con el hero fuera de pantalla no hay nada que titilar. */
+  body:has(#top.fuera-de-vista) .nl-halo {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes nlBrillo {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 1;
+  }
 }
 
 /* Nieve acumulada sobre el pie y sobre el tablero de turnos del hero. */
@@ -103,8 +262,28 @@ body:has(.navidad) .hero-v2-board::before {
 
 /* Los naranjas escritos a mano en otras hojas, para que no queden mezclados
    con el rojo. */
+/* ---------- Tira ----------
+   Rojo profundo (de #a31227 a #8e0f22), 1,5° de inclinación en total y un
+   paso más lento. Sin Navidad la tira se inclina además con el scroll
+   (fxCinta, hasta -4°): acá se apaga para que la inclinación sea una sola. */
 body:has(.navidad) .ticker {
   color: #fff;
+  background: linear-gradient(180deg, #a31227, #8e0f22);
+  border-block-color: rgba(0, 0, 0, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 14px 28px -16px rgba(80, 6, 18, 0.7);
+  animation: none;
+  rotate: none;
+  /* A 1,5° la tira sube y baja ~1,3 % del ancho en cada punta: se estira
+     un poco más (1,04) y gana margen para que no asome el fondo. */
+  transform: rotate(-1.5deg) scale(1.04);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body:has(.navidad) .ticker-track {
+    animation-duration: 120s;
+  }
 }
 
 body:has(.navidad) .scroll-progress-fill {
@@ -116,32 +295,20 @@ body:has(.navidad) #instalaciones .ig-wrap {
   --ig-naranja: #e0203c;
 }
 
-/* Gorro de Papá Noel sobre la gorra de la mascota; flota igual que ella. */
-body:has(.navidad) .hero-mascot-tilt {
-  position: relative;
-  width: fit-content;
-}
-
-body:has(.navidad) .hero-mascot-tilt::after {
-  content: "";
-  position: absolute;
-  left: 29%;
-  top: -2%;
-  rotate: 8deg;
-  width: 46%;
-  aspect-ratio: 120 / 90;
-  background: url("/img/navidad/gorro.svg") no-repeat center / contain;
-  transform-origin: center bottom;
-  pointer-events: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  body:has(.navidad) .hero-mascot-tilt::after {
-    animation: mascotFloat 4.2s var(--ease-mascota) infinite;
-  }
-}
-
 /* Título del hero en dorado y rojo. */
 body:has(.navidad) .hero-line-accent {
   background-image: linear-gradient(100deg, #ffe08a 0%, #ffc53d 40%, #ff4d5e 100%);
+}
+
+/* ---------- /torneos ----------
+   La guirnalda cuelga justo donde va el botón "Inicio": se lo baja para que
+   no queden las bombitas encima. Y las fotos de la galería pasan por delante
+   de la nieve, igual que el contenido de la home. */
+body:has(.navidad) .tt-page .page-crumbs {
+  margin-top: 46px;
+}
+
+body:has(.navidad) .tt-page .tg > .container {
+  position: relative;
+  z-index: 2;
 }

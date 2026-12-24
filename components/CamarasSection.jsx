@@ -4,8 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import { Play } from "lucide-react";
 import Mascota from "./Mascota";
 import BeelupTutorial, { Tipeo } from "./BeelupTutorial";
+import BeelupDemo from "./BeelupDemo";
 import { beelupStreamInfo, youtubeEmbedUrl } from "../lib/beelup";
 import { useVista } from "../lib/useVista";
+import { usePrueba } from "../lib/usePrueba";
+import { esNavidad } from "../lib/navidad";
 
 // Si no hay stream (o se cae), queda el loop de las canchas: el mismo video
 // liviano del hero.
@@ -286,6 +289,11 @@ const BUSQUEDA = [
  * encima del video que en el celu lo tapaba entero.
  */
 function BeelupCartel({ href }) {
+  // PRUEBA "demo" (lib/pruebas.js): con "fiel", el buscador dibujado pasa a
+  // ser una demostración para probar (BeelupDemo) con el orden real de
+  // Beelup, y el tutorial copia su pantalla.
+  const fiel = usePrueba("demo") === "fiel";
+  const [demoLista, setDemoLista] = useState(false);
   const phoneRef = useRef(null);
   const searchRef = useRef(null);
   useVista(phoneRef, 0.5);
@@ -367,25 +375,29 @@ function BeelupCartel({ href }) {
           <li>Tus mejores puntos</li>
           <li>Para compartir</li>
         </ul>
-        <ol
-          className="bl-search"
-          aria-label="Cómo encontrar tu video en Beelup"
-          ref={searchRef}
-        >
-          {pasos.map((p) => (
-            <li
-              key={p.label}
-              style={{ "--d": `${p.d}ms`, "--t": `${p.dur + 200}ms` }}
-            >
-              <small>{p.label}</small>
-              <b>
-                <Tipeo texto={p.valor} />
-              </b>
-            </li>
-          ))}
-        </ol>
+        {fiel ? (
+          <BeelupDemo onCompleto={setDemoLista} />
+        ) : (
+          <ol
+            className="bl-search"
+            aria-label="Cómo encontrar tu video en Beelup"
+            ref={searchRef}
+          >
+            {pasos.map((p) => (
+              <li
+                key={p.label}
+                style={{ "--d": `${p.d}ms`, "--t": `${p.dur + 200}ms` }}
+              >
+                <small>{p.label}</small>
+                <b>
+                  <Tipeo texto={p.valor} />
+                </b>
+              </li>
+            ))}
+          </ol>
+        )}
         <a
-          className="bl-btn"
+          className={`bl-btn${fiel && demoLista ? " bd-listo" : ""}`}
           href={href}
           target="_blank"
           rel="noopener noreferrer"
@@ -396,10 +408,53 @@ function BeelupCartel({ href }) {
             <path d="M10 8.5v7l6-3.5z" fill="currentColor" />
           </svg>
         </a>
-        <p className="bl-url">Se abre beelup.com · elegí Muzzaga Pádel, tu cancha y el horario</p>
+        <p className="bl-url">
+          {fiel
+            ? "Se abre beelup.com · elegí MUZZAGA PADEL, tu cancha, la fecha y el horario"
+            : "Se abre beelup.com · elegí Muzzaga Pádel, tu cancha y el horario"}
+        </p>
         <BeelupTutorial href={href} />
       </div>
     </div>
+  );
+}
+
+/** Trineo de madera (dibujo propio, decorativo) para la entrada navideña. */
+function Trineo() {
+  return (
+    <svg
+      className="camaras-trineo"
+      viewBox="0 0 200 52"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <defs>
+        <linearGradient id="trineo-tabla" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#e0364a" />
+          <stop offset="1" stopColor="#9c1226" />
+        </linearGradient>
+        <linearGradient id="trineo-patin" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#ffe08a" />
+          <stop offset="1" stopColor="#c98a12" />
+        </linearGradient>
+      </defs>
+      {/* Patín: curvado hacia arriba adelante (izquierda, hacia donde frena). */}
+      <path
+        d="M186 44H40C22 44 10 36 8 22c-1-8 5-13 11-11"
+        fill="none"
+        stroke="url(#trineo-patin)"
+        strokeWidth="5.5"
+        strokeLinecap="round"
+      />
+      {/* Parantes */}
+      <path d="M58 20v22M100 20v22M146 20v22" stroke="#7a4a12" strokeWidth="5" strokeLinecap="round" />
+      {/* Tabla */}
+      <rect x="30" y="8" width="152" height="15" rx="7.5" fill="url(#trineo-tabla)" />
+      <path d="M40 12.5h132" stroke="#ff8f9c" strokeOpacity=".55" strokeWidth="2" strokeLinecap="round" />
+      <path d="M78 8.5v14M124 8.5v14" stroke="#7d0d1e" strokeOpacity=".5" strokeWidth="1.5" />
+      {/* Riendas */}
+      <path d="M32 14C22 14 16 12 14 11" fill="none" stroke="#f4e7c3" strokeWidth="2" strokeLinecap="round" />
+    </svg>
   );
 }
 
@@ -432,6 +487,14 @@ export default function CamarasSection({ courts = [], beelupUrl: beelupUrlConfig
         );
   const live = streams.some((c) => !failed[c.id]);
 
+  // PRUEBA "beelup" (lib/pruebas.js): con "cae" o "trineo" la mascota deja el
+  // encabezado y queda parada sobre el borde de arriba de la tele (entra con
+  // el scroll, atada a la entrada de la tele). El trineo solo en Navidad.
+  const entradaPedida = usePrueba("beelup");
+  const entrada =
+    entradaPedida === "trineo" && !esNavidad() ? "cae" : entradaPedida;
+  const posada = entrada !== "actual";
+
   const mascot = (
     <Mascota
       pose="guino-paleta-pulgar"
@@ -440,8 +503,21 @@ export default function CamarasSection({ courts = [], beelupUrl: beelupUrlConfig
           ? "Muzzaguito invitándote a ver tus jugadas en Beelup"
           : "Muzzaguito mirando las canchas"
       }
-      className="mascot-section-img"
+      className={posada ? "camaras-posado-img" : "mascot-section-img"}
     />
+  );
+  const mascotConLink = beelupUrl ? (
+    <a
+      href={beelupUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="camaras-mascot-link"
+      aria-label="Ver Muzzaga Pádel en Beelup"
+    >
+      {mascot}
+    </a>
+  ) : (
+    mascot
   );
 
   return (
@@ -471,25 +547,19 @@ export default function CamarasSection({ courts = [], beelupUrl: beelupUrlConfig
               )}
             </p>
           </div>
-          <div className="mascot-section-badge">
-            {beelupUrl ? (
-              <a
-                href={beelupUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="camaras-mascot-link"
-                aria-label="Ver Muzzaga Pádel en Beelup"
-              >
-                {mascot}
-              </a>
-            ) : (
-              mascot
-            )}
-          </div>
+          {!posada && (
+            <div className="mascot-section-badge">{mascotConLink}</div>
+          )}
         </div>
 
         {/* La "tele": marco oscuro con el zócalo abajo, como una transmisión. */}
-        <div className="camaras-tv">
+        <div className={`camaras-tv${posada ? " tiene-posado" : ""}`}>
+          {posada && (
+            <div className={`camaras-posado is-${entrada}`}>
+              {mascotConLink}
+              {entrada === "trineo" && <Trineo />}
+            </div>
+          )}
           <div
             className={`camaras-grid${streams.length > 1 ? " is-double" : ""}`}
           >

@@ -1,0 +1,171 @@
+/* torneos-pulido: se carga al final de la home (app/page.js). No depende del
+   modo navideño. Cuadro de honor de la portada:
+   - La foto se ve entera (3:4, su proporción real). La medalla y la leyenda
+     van debajo: antes tapaban las caras y el cartel del premio.
+   - Un solo borde fino para todas (antes, marco dorado de 3 px + aro).
+   - En compu la fila se abre más que la columna de texto: fotos más grandes.
+   - Las tarjetas ya no se montan sobre la barra "Próximo torneo" al entrar. */
+
+.tn-foto,
+.tn-foto.is-oro,
+.tn-foto.is-plata,
+.tn-foto.is-bronce {
+  aspect-ratio: auto;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.tn-foto-btn {
+  height: auto;
+  aspect-ratio: 3 / 4;
+  border: 1px solid rgba(13, 22, 56, 0.16);
+  border-radius: 16px;
+  box-shadow: 0 20px 34px -24px rgba(13, 22, 56, 0.65);
+}
+
+/* Sin la sombra de abajo: ya no hay texto encima de la foto. */
+.tn-foto-btn::after {
+  content: none;
+}
+
+.tn-foto-pie {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 12px 2px 0;
+}
+
+.tn-foto-pie .tn-foto-cap {
+  position: static;
+  font-size: 18px;
+  line-height: 1.05;
+  color: var(--color-ink);
+  text-shadow: none;
+}
+
+/* La raya de color del puesto ya la dice la medalla. */
+.tn-foto:is(.is-oro, .is-plata, .is-bronce) .tn-foto-pie .tn-foto-cap::before {
+  content: none;
+}
+
+.tn-foto-pie .tn-medalla {
+  position: static;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-width: 0;
+  font-size: 14px;
+  box-shadow:
+    0 0 0 1px rgba(13, 22, 56, 0.18),
+    0 4px 10px -4px rgba(0, 0, 0, 0.45);
+}
+
+.tn-foto-pie .tn-medalla::before {
+  display: none;
+}
+
+.tn-pronto-banda {
+  margin-top: 26px;
+}
+
+@media (min-width: 1024px) {
+  .tn-podio {
+    gap: 20px;
+    align-items: start;
+  }
+}
+
+@media (min-width: 1280px) {
+  .tn-podio {
+    margin-inline: calc((100% - min(1400px, 100vw - 64px)) / 2);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .tn-foto-btn {
+    border-color: rgba(255, 255, 255, 0.18);
+    box-shadow: 0 20px 34px -24px rgba(0, 0, 0, 0.95);
+  }
+
+  .tn-foto-pie .tn-medalla {
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* La medalla aparece con su leyenda (antes caía sobre la foto). */
+  .tn-podio.av-go .tn-foto-pie .tn-medalla {
+    transform-origin: 50% 50%;
+    animation: tnMedallaPie 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: calc(var(--tn-med, 0.2s) + var(--i) * 0.12s);
+  }
+
+  @keyframes tnMedallaPie {
+    from {
+      transform: scale(0.6);
+      opacity: 0;
+    }
+  }
+
+  /* Entrada más corta: con 40 px las tarjetas pisaban la barra de abajo. */
+  @media (min-width: 1024px) {
+    .tn-podio.av-go .tn-foto {
+      animation-name: tnFotoSubePoco;
+    }
+
+    @keyframes tnFotoSubePoco {
+      from {
+        transform: translateY(14px);
+        opacity: 0;
+      }
+    }
+  }
+}
+
+/* ==========================================================================
+   DISTINTIVOS DE PRIMER Y SEGUNDO PUESTO: la medalla fotográfica en lugar de la ficha
+   dorada dibujada. El "1°" queda en el HTML pero no se pinta (la medalla ya
+   trae su número); el puesto lo sigue diciendo la leyenda de al lado.
+   El tercero conserva la ficha hasta tener su medalla.
+   ========================================================================== */
+.tn-foto-pie .tn-medalla:is(.is-oro, .is-plata) {
+  width: 56px;
+  height: 56px;
+  margin-block: -12px;
+  border-radius: 50%;
+  background: center / contain no-repeat;
+  background-image: url("/img/medalla-primer-puesto.webp");
+  box-shadow: none;
+  color: transparent;
+  font-size: 0;
+  filter: contrast(1.28) saturate(1.12) drop-shadow(0 3px 5px rgba(60, 40, 0, 0.35));
+}
+
+@media (max-width: 640px) {
+  .tn-foto-pie .tn-medalla:is(.is-oro, .is-plata) {
+    width: 46px;
+    height: 46px;
+    margin-block: -9px;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .tn-foto-pie .tn-medalla:is(.is-oro, .is-plata) {
+    box-shadow: none;
+    filter: contrast(1.28) saturate(1.12) drop-shadow(0 3px 6px rgba(0, 0, 0, 0.6));
+  }
+}
+
+.tn-foto-pie .tn-medalla.is-plata {
+  background-image: url("/img/medalla-segundo-puesto.webp");
+  filter: contrast(1.22) drop-shadow(0 3px 5px rgba(20, 30, 60, 0.35));
+}
+
+@media (prefers-color-scheme: dark) {
+  .tn-foto-pie .tn-medalla.is-plata {
+    filter: contrast(1.22) drop-shadow(0 3px 6px rgba(0, 0, 0, 0.6));
+  }
+}

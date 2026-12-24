@@ -1,0 +1,1263 @@
+/* pruebas.css · variantes en revisión de la portada (se carga última en
+   app/page.js). Cada bloque cuelga de un atributo data-p-* del <html>, que
+   sale de lib/pruebas.js: con el valor "actual" ninguna regla de acá se
+   aplica y la sección se ve como antes. Para retirar una prueba se borra su
+   bloque (y su renglón en lib/pruebas.js). */
+
+/* ==========================================================================
+   PRUEBA "beelup" · Muzzaguito entra y queda parado sobre la tele
+   - La mascota (con su enlace a Beelup) deja el encabezado y se apoya en el
+     borde de arriba de la tele, a la derecha: fuera de la imagen, no tapa
+     el sello ni el video.
+   - Entra atada al scroll, sobre la misma línea de tiempo que la entrada de
+     la tele (que se "para" como un cartel): cuando la tele termina de
+     pararse, él aterriza. Después queda quieto: no flota.
+   - "cae": baja desde arriba, se aplasta apenas al tocar y rebota corto.
+   - "trineo": llega deslizándose desde la derecha, se pasa un poco y frena.
+   - Sin soporte de animaciones por scroll, o con "reducir movimiento", se
+     ve ya apoyado y quieto.
+   ========================================================================== */
+.camaras-tv.tiene-posado {
+  view-timeline-name: --tele;
+}
+
+.camaras-posado {
+  position: absolute;
+  right: 40px;
+  bottom: calc(100% - 7px);
+  z-index: 3;
+  width: 128px;
+  transform-origin: 50% 100%;
+  /* El hueco alrededor de la mascota no ataja clics: solo el enlace. */
+  pointer-events: none;
+}
+
+.camaras-posado > a,
+.camaras-posado > img {
+  position: relative;
+  z-index: 1;
+  display: block;
+  pointer-events: auto;
+}
+
+.camaras-posado-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 6px 8px rgba(5, 10, 30, 0.35));
+}
+
+/* Sombra de contacto sobre el marco de la tele. */
+.camaras-posado::after {
+  content: "";
+  position: absolute;
+  left: 12%;
+  right: 6%;
+  bottom: 1px;
+  height: 9px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.6), transparent);
+}
+
+/* Con la mascota abajo, el texto del encabezado no pasa por detrás de ella. */
+@media (min-width: 641px) {
+  #camaras .section-header-row:has(+ .camaras-tv.tiene-posado) {
+    padding-right: 190px;
+  }
+}
+
+/* El trineo: va debajo de los pies y sobresale a los costados. */
+.camaras-trineo {
+  position: absolute;
+  z-index: 0;
+  left: -14%;
+  bottom: -3px;
+  width: 128%;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 3px 3px rgba(5, 10, 30, 0.45));
+}
+
+.camaras-posado.is-trineo {
+  bottom: calc(100% - 5px);
+}
+
+.camaras-posado.is-trineo > a,
+.camaras-posado.is-trineo > img {
+  margin-bottom: 26px;
+}
+
+.camaras-posado.is-trineo::after {
+  left: -8%;
+  right: -8%;
+}
+
+@media (max-width: 640px) {
+  .camaras-posado {
+    right: 12px;
+    bottom: calc(100% - 5px);
+    width: 64px;
+  }
+
+  .camaras-posado.is-trineo {
+    bottom: calc(100% - 4px);
+  }
+
+  .camaras-posado.is-trineo > a,
+  .camaras-posado.is-trineo > img {
+    margin-bottom: 13px;
+  }
+
+  .camaras-posado::after {
+    height: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .camaras-posado {
+      animation: fxPosadoCae linear both;
+      animation-timeline: --tele;
+      /* Mientras el borde de arriba de la tele sube del 18 % al 42 % de su
+         recorrido: en compu y en celu cae a la vista, arriba de la barra. */
+      animation-range: cover 18% cover 42%;
+    }
+
+    .camaras-posado.is-trineo {
+      animation-name: fxPosadoTrineo;
+    }
+
+    .camaras-posado::after {
+      animation: fxPosadoSombra linear both;
+      animation-timeline: --tele;
+      animation-range: cover 18% cover 42%;
+    }
+  }
+}
+
+@keyframes fxPosadoCae {
+  0% {
+    opacity: 0;
+    translate: 0 -210px;
+    rotate: 16deg;
+    scale: 1;
+  }
+  14% {
+    opacity: 1;
+  }
+  /* toca el marco: se aplasta */
+  62% {
+    translate: 0 0;
+    rotate: -5deg;
+    scale: 1.07 0.88;
+  }
+  /* rebote corto */
+  78% {
+    translate: 0 -14px;
+    rotate: 3deg;
+    scale: 0.97 1.04;
+  }
+  90% {
+    translate: 0 0;
+    rotate: -1deg;
+    scale: 1.03 0.96;
+  }
+  100% {
+    opacity: 1;
+    translate: 0 0;
+    rotate: 0deg;
+    scale: 1;
+  }
+}
+
+@keyframes fxPosadoTrineo {
+  0% {
+    opacity: 0;
+    translate: 150px -96px;
+    rotate: 26deg;
+  }
+  16% {
+    opacity: 1;
+  }
+  /* toca el marco y sigue de largo */
+  52% {
+    translate: 22px 0;
+    rotate: 2deg;
+  }
+  74% {
+    translate: -20px 0;
+    rotate: -5deg;
+  }
+  /* frena y vuelve a su lugar */
+  90% {
+    translate: 4px 0;
+    rotate: 2deg;
+  }
+  100% {
+    opacity: 1;
+    translate: 0 0;
+    rotate: 0deg;
+  }
+}
+
+@keyframes fxPosadoSombra {
+  0%,
+  45% {
+    opacity: 0;
+    scale: 0.3;
+  }
+  62%,
+  100% {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+/* ==========================================================================
+   PRUEBA "copa" = "propia" · la copita dibujada para «Cuadro de honor»
+   SVG hecho a medida (HomeTorneosTeaser.jsx, <Copita />): copa naranja de la
+   marca, asas y pie en el color del texto (se adapta al modo oscuro) y una
+   pelota de pádel asomando. Conserva el salto y las chispas de la copa.
+   ========================================================================== */
+.tn-honor-copa.is-dibujada {
+  width: 30px;
+  height: 30px;
+  margin: -6px 0 -4px -2px;
+  font-size: 0;
+}
+
+.tn-honor-copa.is-dibujada svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 2px 2px rgba(60, 30, 0, 0.28));
+}
+
+.copita-tinta {
+  fill: var(--color-ink, #1b1b19);
+}
+
+.copita-tinta-trazo {
+  stroke: var(--color-ink, #1b1b19);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* La pelota cae dentro de la copa cuando salta. */
+  .tn-honor-cabeza.av-listo:not(.av-go) .copita-pelota {
+    opacity: 0;
+  }
+
+  .tn-honor-cabeza.av-go .copita-pelota {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: copitaPelota 0.7s cubic-bezier(0.3, 1.4, 0.5, 1) 0.45s both;
+  }
+}
+
+@keyframes copitaPelota {
+  0% {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.8);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(1.5px) scale(1.06, 0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ==========================================================================
+   PRUEBA "honor" · cuadro de honor de la portada
+   - (La copa del título es otra prueba: clave "copa". El bloque
+     .tn-honor-copa.is-propia de abajo es su variante "trofeo".)
+   - Cada foto lleva su pie en una placa de madera pegada al borde de abajo,
+     como en /torneos: la misma textura, el texto en blanco y la medalla
+     entera dentro de la placa. Medalla y rótulo van centrados como grupo.
+   - Las fotos sin puesto llevan la placa con el rótulo centrado, sin medalla.
+   - Las cintas (clave "cintas") asoman detrás de las medallas 1 y 2,
+     centradas en la medalla.
+   ========================================================================== */
+.tn-honor-copa.is-propia {
+  width: 34px;
+  height: 34px;
+  margin: -8px 0 -6px -4px;
+  font-size: 0;
+}
+
+.tn-honor-copa.is-propia img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 4px rgba(60, 30, 0, 0.35));
+}
+
+html[data-p-honor="placa"] .tn-podio {
+  align-items: stretch;
+}
+
+html[data-p-honor="placa"] .tn-foto {
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  box-shadow:
+    0 22px 30px -20px rgba(13, 22, 56, 0.6),
+    0 6px 10px -6px rgba(30, 14, 4, 0.45);
+}
+
+html[data-p-honor="placa"] .tn-foto-btn {
+  flex: none;
+  border-bottom: 0;
+  border-radius: 16px 16px 0 0;
+  box-shadow: none;
+}
+
+html[data-p-honor="placa"] .tn-foto-pie {
+  --pt: 9px;
+  --pb: 10px;
+  flex: 1;
+  display: grid;
+  grid-template-columns: auto minmax(0, auto);
+  justify-content: center;
+  align-items: center;
+  column-gap: 12px;
+  min-height: 68px;
+  padding: var(--pt) 12px var(--pb);
+  border-radius: 0 0 16px 16px;
+  background:
+    linear-gradient(180deg, rgba(20, 8, 2, 0), rgba(20, 8, 2, 0.14)),
+    url("/img/torneos/placa-madera.webp") calc(var(--i, 0) * -31px) calc(-8px - var(--i, 0) * 17px) / 680px auto no-repeat,
+    #43260f;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 224, 186, 0.3),
+    inset 0 10px 12px -10px rgba(20, 8, 2, 0.75),
+    inset 0 -2px 0 rgba(20, 8, 2, 0.35);
+}
+
+html[data-p-honor="placa"] .tn-foto-pie .tn-foto-cap {
+  grid-column: 2;
+  grid-row: 1;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(20, 8, 2, 0.75);
+}
+
+/* Sin puesto (o sin medalla): el rótulo solo, al centro de la placa. */
+html[data-p-honor="placa"] .tn-foto-pie .tn-foto-cap:first-child {
+  grid-column: 1 / -1;
+  text-align: center;
+}
+
+html[data-p-honor="placa"] .tn-foto-pie .tn-medalla {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: center;
+}
+
+html[data-p-honor="placa"] .tn-foto-pie .tn-medalla:is(.is-oro, .is-plata) {
+  width: 48px;
+  height: 48px;
+  margin-block: 0;
+  filter: contrast(1.28) saturate(1.12) drop-shadow(0 3px 4px rgba(20, 8, 2, 0.7));
+}
+
+html[data-p-honor="placa"] .tn-foto-pie .tn-medalla.is-plata {
+  filter: contrast(1.22) drop-shadow(0 3px 4px rgba(20, 8, 2, 0.7));
+}
+
+html[data-p-honor="placa"] .tn-foto-pie .tn-medalla:not(.is-oro, .is-plata) {
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.25),
+    0 3px 5px rgba(20, 8, 2, 0.6);
+}
+
+/* Cintas: en la misma celda que la medalla (así quedan centradas en ella,
+   esté donde esté), de 7 px sobre la foto hasta la mitad de la placa. */
+html[data-p-honor="placa"]:not([data-p-cintas="no"]) .tn-foto:is(.is-oro, .is-plata) .tn-foto-pie::before {
+  content: "";
+  grid-column: 1;
+  grid-row: 1;
+  align-self: stretch;
+  justify-self: center;
+  width: 62px;
+  margin: calc(-7px - var(--pt)) -7px calc(-1 * var(--pb));
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 40' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cfilter id='t' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1 0.55' numOctaves='2' seed='7' result='n'/%3E%3CfeColorMatrix in='n' type='matrix' values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.9 0 0 0 -0.32' result='g'/%3E%3CfeComposite in='g' in2='SourceGraphic' operator='in' result='gm'/%3E%3CfeMerge%3E%3CfeMergeNode in='SourceGraphic'/%3E%3CfeMergeNode in='gm'/%3E%3C/feMerge%3E%3C/filter%3E%3Cpattern id='h' width='1.6' height='1.6' patternUnits='userSpaceOnUse' patternTransform='rotate%2828%29'%3E%3Crect width='1.6' height='.7' fill='%23fff' fill-opacity='.11'/%3E%3C/pattern%3E%3ClinearGradient id='a' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23000' stop-opacity='.34'/%3E%3Cstop offset='.14' stop-color='%23000' stop-opacity='.05'/%3E%3Cstop offset='.36' stop-color='%23fff' stop-opacity='.24'/%3E%3Cstop offset='.58' stop-color='%23000' stop-opacity='.24'/%3E%3Cstop offset='.8' stop-color='%23fff' stop-opacity='.1'/%3E%3Cstop offset='1' stop-color='%23000' stop-opacity='.4'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23000' stop-opacity='.34'/%3E%3Cstop offset='.2' stop-color='%23fff' stop-opacity='.2'/%3E%3Cstop offset='.46' stop-color='%23000' stop-opacity='.26'/%3E%3Cstop offset='.7' stop-color='%23fff' stop-opacity='.16'/%3E%3Cstop offset='1' stop-color='%23000' stop-opacity='.42'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg filter='url%28%23t%29'%3E%3Cpath d='M56 0C58 13 45 22 40 40L35.9 40C40.6 23 53.2 13.3 51.6 0Z' fill='%23c21a2e'/%3E%3Cpath d='M51.7 0C53.4 13.3 40.7 23 36 40L32 40C36.3 24 48.6 13.7 47.3 0Z' fill='%231f3f9e'/%3E%3Cpath d='M47.4 0C48.8 13.7 36.4 24 32.1 40L28 40C32 25 44 14 43 0Z' fill='%23c21a2e'/%3E%3Cpath d='M56 0C58 13 45 22 40 40L28 40C32 25 44 14 43 0Z' fill='url%28%23h%29'/%3E%3Cpath d='M56 0C58 13 45 22 40 40L28 40C32 25 44 14 43 0Z' fill='url%28%23b%29'/%3E%3C/g%3E%3Cg filter='url%28%23t%29'%3E%3Cpath d='M4 0C2 13 15 22 20 40L24.1 40C19.4 23 6.8 13.3 8.4 0Z' fill='%23c21a2e'/%3E%3Cpath d='M8.3 0C6.6 13.3 19.3 23 24 40L28 40C23.7 24 11.4 13.7 12.7 0Z' fill='%231f3f9e'/%3E%3Cpath d='M12.6 0C11.2 13.7 23.6 24 27.9 40L32 40C28 25 16 14 17 0Z' fill='%23c21a2e'/%3E%3Cpath d='M4 0C2 13 15 22 20 40L32 40C28 25 16 14 17 0Z' fill='url%28%23h%29'/%3E%3Cpath d='M4 0C2 13 15 22 20 40L32 40C28 25 16 14 17 0Z' fill='url%28%23a%29'/%3E%3C/g%3E%3C/svg%3E") top center / 100% calc(50% + 2px) no-repeat;
+  filter: drop-shadow(0 2px 2px rgba(20, 8, 2, 0.55));
+  pointer-events: none;
+}
+
+html[data-p-honor="placa"][data-p-cintas="b"] .tn-foto:is(.is-oro, .is-plata) .tn-foto-pie::before {
+  width: 80px;
+  margin: calc(-12px - var(--pt)) -16px calc(-1 * var(--pb));
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 46' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cfilter id='t' x='-5%25' y='-5%25' width='110%25' height='110%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.05 .11' numOctaves='2' seed='11' result='w'/%3E%3CfeDisplacementMap in='SourceGraphic' in2='w' scale='1.9' xChannelSelector='R' yChannelSelector='G' result='c'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.07 .16' numOctaves='2' seed='4' result='p'/%3E%3CfeGaussianBlur in='p' stdDeviation='1' result='pb'/%3E%3CfeDiffuseLighting in='pb' surfaceScale='4.5' diffuseConstant='1.42' lighting-color='%23fff' result='l'%3E%3CfeDistantLight azimuth='225' elevation='58'/%3E%3C/feDiffuseLighting%3E%3CfeBlend in='c' in2='l' mode='multiply' result='m'/%3E%3CfeSpecularLighting in='pb' surfaceScale='4.5' specularConstant='.4' specularExponent='14' lighting-color='%23fff' result='s'%3E%3CfeDistantLight azimuth='225' elevation='58'/%3E%3C/feSpecularLighting%3E%3CfeComposite in='m' in2='s' operator='arithmetic' k1='0' k2='1' k3='.55' k4='0' result='ms'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.3 .6' numOctaves='2' seed='7' result='n'/%3E%3CfeColorMatrix in='n' type='matrix' values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .6 0 0 0 -.26' result='g'/%3E%3CfeMerge result='all'%3E%3CfeMergeNode in='ms'/%3E%3CfeMergeNode in='g'/%3E%3C/feMerge%3E%3CfeComposite in='all' in2='c' operator='in'/%3E%3C/filter%3E%3Cpattern id='h' width='2' height='2' patternUnits='userSpaceOnUse' patternTransform='rotate%28-27%29'%3E%3Crect width='2' height='.9' fill='%23fff' fill-opacity='.13'/%3E%3Crect y='.9' width='2' height='.35' fill='%23000' fill-opacity='.16'/%3E%3C/pattern%3E%3Cpattern id='k' width='2' height='2' patternUnits='userSpaceOnUse' patternTransform='rotate%2827%29'%3E%3Crect width='2' height='.9' fill='%23fff' fill-opacity='.13'/%3E%3Crect y='.9' width='2' height='.35' fill='%23000' fill-opacity='.16'/%3E%3C/pattern%3E%3ClinearGradient id='a' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23000' stop-opacity='0.5'/%3E%3Cstop offset='0.12' stop-color='%23000' stop-opacity='0.12'/%3E%3Cstop offset='0.3' stop-color='%23fff' stop-opacity='0.2'/%3E%3Cstop offset='0.5' stop-color='%23000' stop-opacity='0.22'/%3E%3Cstop offset='0.66' stop-color='%23fff' stop-opacity='0.1'/%3E%3Cstop offset='0.82' stop-color='%23000' stop-opacity='0.3'/%3E%3Cstop offset='1' stop-color='%23000' stop-opacity='0.55'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23000' stop-opacity='0.5'/%3E%3Cstop offset='0.16' stop-color='%23fff' stop-opacity='0.14'/%3E%3Cstop offset='0.38' stop-color='%23000' stop-opacity='0.26'/%3E%3Cstop offset='0.56' stop-color='%23fff' stop-opacity='0.16'/%3E%3Cstop offset='0.8' stop-color='%23000' stop-opacity='0.34'/%3E%3Cstop offset='1' stop-color='%23000' stop-opacity='0.58'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg filter='url%28%23t%29'%3E%3Cpath d='M77 -2C80 15 59 27 53 48L47.3 48C53.3 27.9 73.7 15.3 71 -2Z' fill='%23bd162c'/%3E%3Cpath d='M71.2 -2C73.9 15.3 53.5 27.9 47.5 48L39.5 48C45.5 29.1 65.1 15.7 62.8 -2Z' fill='%231d3c98'/%3E%3Cpath d='M63 -2C65.3 15.7 45.7 29.1 39.7 48L34 48C40 30 59 16 57 -2Z' fill='%23bd162c'/%3E%3Cpath d='M71.2 -2C74 15.3 53.5 27.9 47.5 48L47.1 48C53.1 27.9 73.4 15.3 70.8 -2Z' fill='%23000' fill-opacity='.22'/%3E%3Cpath d='M63.2 -2C65.6 15.7 45.9 29.1 39.9 48L39.5 48C45.5 29.1 65 15.7 62.8 -2Z' fill='%23000' fill-opacity='.22'/%3E%3Cpath d='M77 -2C80 15 59 27 53 48L34 48C40 30 59 16 57 -2Z' fill='url%28%23k%29'/%3E%3Cpath d='M77 -2C80 15 59 27 53 48L34 48C40 30 59 16 57 -2Z' fill='url%28%23b%29'/%3E%3Cpath d='M77 -2C80 15 59 27 53 48L52 48C58 27.1 79 15.1 76 -2Z' fill='%23000' fill-opacity='.28'/%3E%3Cpath d='M58 -2C60 15.9 41 29.9 35 48L34 48C40 30 59 16 57 -2Z' fill='%23000' fill-opacity='.28'/%3E%3Cpath d='M3 -2C0 15 21 27 27 48L32.7 48C26.7 27.9 6.3 15.3 9 -2Z' fill='%23bd162c'/%3E%3Cpath d='M8.8 -2C6.1 15.3 26.5 27.9 32.5 48L40.5 48C34.5 29.1 14.9 15.7 17.2 -2Z' fill='%231d3c98'/%3E%3Cpath d='M17 -2C14.7 15.7 34.3 29.1 40.3 48L46 48C40 30 21 16 23 -2Z' fill='%23bd162c'/%3E%3Cpath d='M8.8 -2C6 15.3 26.5 27.9 32.5 48L32.9 48C26.9 27.9 6.6 15.3 9.2 -2Z' fill='%23000' fill-opacity='.22'/%3E%3Cpath d='M16.8 -2C14.4 15.7 34.1 29.1 40.1 48L40.5 48C34.5 29.1 15 15.7 17.2 -2Z' fill='%23000' fill-opacity='.22'/%3E%3Cpath d='M3 -2C0 15 21 27 27 48L46 48C40 30 21 16 23 -2Z' fill='url%28%23h%29'/%3E%3Cpath d='M3 -2C0 15 21 27 27 48L46 48C40 30 21 16 23 -2Z' fill='url%28%23a%29'/%3E%3Cpath d='M3 -2C0 15 21 27 27 48L27.9 48C21.9 27.1 1.1 15.1 4 -2Z' fill='%23000' fill-opacity='.28'/%3E%3Cpath d='M22 -2C19.9 15.9 39 29.9 45 48L46 48C40 30 21 16 23 -2Z' fill='%23000' fill-opacity='.28'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 100% calc(50% + 4px);
+  filter: drop-shadow(0 1px 0.6px rgba(8, 4, 1, 0.55)) drop-shadow(1px 4px 4px rgba(8, 4, 1, 0.42));
+}
+
+@media (max-width: 640px) {
+  html[data-p-honor="placa"] .tn-foto-pie {
+    --pt: 8px;
+    --pb: 9px;
+    column-gap: 8px;
+    min-height: 58px;
+    padding-inline: 8px;
+  }
+
+  html[data-p-honor="placa"] .tn-foto-pie .tn-foto-cap {
+    font-size: 15.5px;
+  }
+
+  html[data-p-honor="placa"] .tn-foto-pie .tn-medalla:is(.is-oro, .is-plata) {
+    width: 38px;
+    height: 38px;
+    margin-block: 0;
+  }
+
+  html[data-p-honor="placa"]:not([data-p-cintas="no"]) .tn-foto:is(.is-oro, .is-plata) .tn-foto-pie::before {
+    width: 50px;
+    margin: calc(-6px - var(--pt)) -6px calc(-1 * var(--pb));
+  }
+
+  html[data-p-honor="placa"][data-p-cintas="b"] .tn-foto:is(.is-oro, .is-plata) .tn-foto-pie::before {
+    width: 60px;
+    margin: calc(-10px - var(--pt)) -11px calc(-1 * var(--pb));
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  html[data-p-honor="placa"] .tn-foto {
+    box-shadow: 0 22px 32px -20px rgba(0, 0, 0, 0.95);
+  }
+
+  html[data-p-honor="placa"] .tn-foto-btn {
+    box-shadow: none;
+  }
+}
+
+/* ==========================================================================
+   PRUEBA "pizarra" · la pizarra de bar
+   La misma pizarra (mismos productos, precios, textos y botón, y los mismos
+   movimientos: se escribe renglón por renglón, los precios cuentan y la
+   pinta se llena), con materiales más reales:
+   - Marco de madera con la textura fotográfica (la de la placa de torneos).
+   - Pizarrón con polvo de tiza y pasadas de borrador.
+   - Cuelga de un clavo con una soga: al entrar se hamaca y se queda quieta.
+   - Rayas hechas a mano que se dibujan, título con borde de tiza.
+   - Repisa con dos tizas y el borrador; cae un poco de polvo al escribir.
+   - "¿Ya estás en el club?" pasa a un papel pegado con cinta.
+   Los adornos (.pz-deco, .pz-raya) están en HomeCantinaTeaser.jsx y solo se
+   muestran acá.
+   ========================================================================== */
+.pz-deco,
+.pz-raya {
+  display: none;
+}
+
+html[data-p-pizarra="bar"] .pz-deco {
+  display: contents;
+}
+
+html[data-p-pizarra="bar"] .pz-defs {
+  position: absolute;
+}
+
+html[data-p-pizarra="bar"] .menu-board.tc-pizarra {
+  margin-top: 30px;
+  margin-bottom: 22px;
+  border-width: 16px;
+  border-radius: 10px;
+  background:
+    /* luz cálida de arriba */
+    radial-gradient(ellipse 70% 38% at 50% 0%, rgba(255, 214, 160, 0.1), transparent 72%) padding-box,
+    /* pasadas de borrador */
+    linear-gradient(104deg, transparent 8%, rgba(244, 241, 230, 0.045) 16%, transparent 30%, transparent 52%, rgba(244, 241, 230, 0.04) 63%, transparent 76%) padding-box,
+    linear-gradient(81deg, transparent 30%, rgba(244, 241, 230, 0.03) 42%, transparent 55%) padding-box,
+    /* polvo de tiza */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .96 0 0 0 0 .95 0 0 0 0 .9 0 0 0 .55 -.2'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23p)' opacity='.5'/%3E%3C/svg%3E") padding-box,
+    linear-gradient(#222b27, #1a221e) padding-box,
+    /* marco: vetas un poco más oscuras en los cantos + la madera */
+    linear-gradient(180deg, rgba(255, 220, 180, 0.16), transparent 22%, transparent 78%, rgba(15, 6, 1, 0.4)) border-box,
+    url("/img/torneos/placa-madera.webp") center / cover border-box,
+    #4a2b17 border-box;
+  box-shadow:
+    inset 0 0 0 1px rgba(8, 4, 1, 0.7),
+    inset 0 3px 9px rgba(0, 0, 0, 0.6),
+    inset 0 0 46px rgba(0, 0, 0, 0.34),
+    0 0 0 1px rgba(30, 14, 4, 0.75),
+    0 1px 0 1px rgba(255, 214, 170, 0.12),
+    0 30px 46px -26px rgba(0, 0, 0, 0.75),
+    0 26px 70px -30px rgba(255, 140, 60, 0.3);
+}
+
+/* --- Soga y clavo -------------------------------------------------------- */
+html[data-p-pizarra="bar"] .pz-soga {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: calc(100% + 14px);
+  width: 92%;
+  height: 34px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+html[data-p-pizarra="bar"] .pz-soga path {
+  fill: none;
+  stroke: #8a6a3c;
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+html[data-p-pizarra="bar"] .pz-soga .pz-soga-luz {
+  stroke: #d9bb85;
+  stroke-width: 1.2;
+  stroke-dasharray: 3 4;
+}
+
+html[data-p-pizarra="bar"] .pz-clavo {
+  position: absolute;
+  left: calc(50% - 6px);
+  bottom: calc(100% + 37px);
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f1f1f1, #8d8d8d 55%, #3c3c3c);
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+
+/* --- Rayas a mano --------------------------------------------------------- */
+html[data-p-pizarra="bar"] .tc-pizarra .menu-board-head,
+html[data-p-pizarra="bar"] .tc-pizarra-pie {
+  position: relative;
+  border-color: transparent;
+}
+
+html[data-p-pizarra="bar"] .pz-raya {
+  display: block;
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 10px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+html[data-p-pizarra="bar"] .menu-board-head .pz-raya {
+  bottom: -6px;
+}
+
+html[data-p-pizarra="bar"] .tc-pizarra-pie .pz-raya {
+  top: -6px;
+}
+
+html[data-p-pizarra="bar"] .pz-raya path {
+  fill: none;
+  stroke: rgba(244, 241, 230, 0.72);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+}
+
+html[data-p-pizarra="bar"] .pz-raya path + path {
+  stroke: rgba(244, 241, 230, 0.3);
+  stroke-width: 1.4;
+}
+
+/* --- Tiza ----------------------------------------------------------------- */
+html[data-p-pizarra="bar"] .tc-pizarra .menu-board-title {
+  font-size: 32px;
+  letter-spacing: 0.04em;
+  filter: url(#pz-tiza);
+  text-shadow: 0 0 1px rgba(244, 241, 230, 0.8), 1px 1px 0 rgba(244, 241, 230, 0.18);
+}
+
+/* El título, apenas torcido: escrito a pulso. */
+html[data-p-pizarra="bar"] .tc-pizarra .menu-board-head {
+  rotate: -0.6deg;
+}
+
+/* El círculo del ícono, como hecho a mano. */
+html[data-p-pizarra="bar"] .tc-pizarra-icono {
+  border-color: rgba(244, 241, 230, 0.5);
+  border-radius: 47% 53% 55% 45% / 52% 46% 54% 48%;
+  background: rgba(244, 241, 230, 0.05);
+}
+
+html[data-p-pizarra="bar"] .menu-board-item:nth-child(even) .tc-pizarra-icono {
+  border-radius: 54% 46% 48% 52% / 46% 53% 47% 54%;
+  rotate: 8deg;
+}
+
+html[data-p-pizarra="bar"] .tc-pizarra .menu-board-item {
+  border-bottom-color: rgba(244, 241, 230, 0.1);
+}
+
+html[data-p-pizarra="bar"] .tc-pizarra .menu-board-name {
+  text-shadow: 0 0 1px rgba(244, 241, 230, 0.55);
+}
+
+html[data-p-pizarra="bar"] .tc-pizarra .menu-board-price {
+  text-shadow: 0 0 1px rgba(215, 240, 58, 0.7), 1px 1px 0 rgba(215, 240, 58, 0.16);
+}
+
+/* --- El papel pegado con cinta -------------------------------------------- */
+html[data-p-pizarra="bar"] .tc-pizarra-qr {
+  position: relative;
+  padding: 11px 14px 10px 12px;
+  rotate: -1.6deg;
+  border-radius: 2px;
+  background:
+    linear-gradient(176deg, rgba(255, 255, 255, 0.5), transparent 40%),
+    repeating-linear-gradient(93deg, rgba(120, 90, 40, 0.05) 0 2px, transparent 2px 7px),
+    #f1e4c4;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.5) inset,
+    2px 6px 10px -3px rgba(0, 0, 0, 0.65);
+  color: #3a3122;
+}
+
+html[data-p-pizarra="bar"] .tc-pizarra-qr strong {
+  color: #1c170e;
+}
+
+html[data-p-pizarra="bar"] .tc-pizarra-qr svg {
+  color: #9a3f08;
+}
+
+html[data-p-pizarra="bar"] .tc-pizarra-qr::before {
+  content: "";
+  position: absolute;
+  left: calc(50% - 32px);
+  top: -9px;
+  width: 64px;
+  height: 18px;
+  rotate: 2.5deg;
+  background: linear-gradient(90deg, rgba(246, 232, 170, 0.5), rgba(250, 240, 190, 0.78) 20%, rgba(246, 232, 170, 0.62) 80%, rgba(246, 232, 170, 0.45));
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+/* --- Repisa, tizas y borrador --------------------------------------------- */
+html[data-p-pizarra="bar"] .pz-repisa {
+  position: absolute;
+  left: 9%;
+  right: 9%;
+  top: calc(100% + 13px);
+  height: 11px;
+  border-radius: 2px 2px 4px 4px;
+  background:
+    linear-gradient(180deg, rgba(255, 224, 186, 0.4), transparent 30%, rgba(15, 6, 1, 0.45)),
+    url("/img/torneos/placa-madera.webp") center / 680px auto,
+    #5c3820;
+  box-shadow:
+    0 8px 10px -5px rgba(0, 0, 0, 0.7),
+    0 -3px 5px -2px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+}
+
+html[data-p-pizarra="bar"] .pz-repisa i {
+  position: absolute;
+  bottom: 100%;
+  display: block;
+}
+
+html[data-p-pizarra="bar"] .pz-tizita {
+  height: 7px;
+  border-radius: 3px;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.5);
+}
+
+html[data-p-pizarra="bar"] .pz-tizita-a {
+  right: 16%;
+  width: 38px;
+  rotate: -1.5deg;
+  background: linear-gradient(180deg, #fff, #dcd8cb);
+}
+
+html[data-p-pizarra="bar"] .pz-tizita-b {
+  right: calc(16% + 46px);
+  width: 22px;
+  rotate: 3deg;
+  background: linear-gradient(180deg, #f3f77f, #c9d43a);
+}
+
+html[data-p-pizarra="bar"] .pz-borrador {
+  left: 12%;
+  width: 52px;
+  height: 17px;
+  border-radius: 3px 3px 1px 1px;
+  background: linear-gradient(180deg, #a9743f 0 46%, #2c2c2e 46% 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 230, 190, 0.45),
+    0 1px 2px rgba(0, 0, 0, 0.55);
+}
+
+/* --- Polvo de tiza -------------------------------------------------------- */
+html[data-p-pizarra="bar"] .pz-polvo {
+  position: absolute;
+  left: 9%;
+  right: 9%;
+  top: calc(100% - 4px);
+  height: 0;
+  pointer-events: none;
+}
+
+html[data-p-pizarra="bar"] .pz-polvo i {
+  position: absolute;
+  top: 0;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(244, 241, 230, 0.85);
+  opacity: 0;
+}
+
+html[data-p-pizarra="bar"] .pz-polvo i:nth-child(1) { left: 22%; }
+html[data-p-pizarra="bar"] .pz-polvo i:nth-child(2) { left: 37%; width: 2px; height: 2px; }
+html[data-p-pizarra="bar"] .pz-polvo i:nth-child(3) { left: 51%; }
+html[data-p-pizarra="bar"] .pz-polvo i:nth-child(4) { left: 63%; width: 2px; height: 2px; }
+html[data-p-pizarra="bar"] .pz-polvo i:nth-child(5) { left: 74%; }
+html[data-p-pizarra="bar"] .pz-polvo i:nth-child(6) { left: 86%; width: 2px; height: 2px; }
+
+@media (min-width: 1024px) {
+  html[data-p-pizarra="bar"] .menu-board.tc-pizarra {
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  html[data-p-pizarra="bar"] .menu-board.tc-pizarra {
+    margin-top: 38px;
+    border-width: 12px;
+  }
+
+  html[data-p-pizarra="bar"] .pz-soga {
+    bottom: calc(100% + 10px);
+    height: 26px;
+  }
+
+  html[data-p-pizarra="bar"] .pz-clavo {
+    bottom: calc(100% + 26px);
+  }
+
+  html[data-p-pizarra="bar"] .tc-pizarra .menu-board-title {
+    font-size: 27px;
+  }
+
+  html[data-p-pizarra="bar"] .pz-repisa {
+    top: calc(100% + 10px);
+    height: 9px;
+  }
+
+  html[data-p-pizarra="bar"] .tc-pizarra-qr {
+    rotate: -1deg;
+    margin-top: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Cuelga: en vez de "pararse" como un cartel, se hamaca del clavo. */
+  html[data-p-pizarra="bar"] #cantina .tc-pizarra {
+    transform-origin: 50% -44px;
+    animation: none;
+  }
+
+  html[data-p-pizarra="bar"] #cantina.cf-armada .tc-pizarra {
+    transform: rotate(-3.2deg);
+  }
+
+  html[data-p-pizarra="bar"] #cantina.cf-escribe .tc-pizarra {
+    animation: pzHamaca 2.4s cubic-bezier(0.37, 0, 0.3, 1) both;
+  }
+
+  /* Las rayas se dibujan. */
+  html[data-p-pizarra="bar"] #cantina.cf-armada .pz-raya path {
+    stroke-dashoffset: 1;
+  }
+
+  html[data-p-pizarra="bar"] #cantina.cf-escribe .pz-raya path {
+    animation: pzTrazo 0.7s ease-out 0.15s both;
+  }
+
+  html[data-p-pizarra="bar"] #cantina.cf-escribe .pz-raya path + path {
+    animation-delay: 0.45s;
+  }
+
+  html[data-p-pizarra="bar"] #cantina.cf-escribe .tc-pizarra-pie .pz-raya path {
+    animation-delay: 1s;
+  }
+
+  /* El papel llega último, como recién pegado. */
+  html[data-p-pizarra="bar"] #cantina.cf-armada .tc-pizarra-qr {
+    opacity: 0;
+  }
+
+  html[data-p-pizarra="bar"] #cantina.cf-escribe .tc-pizarra-qr {
+    transform-origin: 50% 0;
+    animation: pzPapel 0.6s cubic-bezier(0.3, 1.4, 0.5, 1) 1.15s both;
+  }
+
+  /* La tiza blanca "se apoya" al terminar de escribir. */
+  html[data-p-pizarra="bar"] #cantina.cf-escribe .pz-tizita-a {
+    animation: pzTizaCae 0.55s cubic-bezier(0.3, 1.5, 0.5, 1) 1.5s both;
+  }
+
+  html[data-p-pizarra="bar"] #cantina.cf-escribe .pz-polvo i {
+    animation: pzPolvo 1.1s ease-in both;
+    animation-delay: calc(0.35s + var(--pz, 0) * 0.17s);
+  }
+
+  html[data-p-pizarra="bar"] .pz-polvo i:nth-child(2) { --pz: 3; }
+  html[data-p-pizarra="bar"] .pz-polvo i:nth-child(3) { --pz: 1; }
+  html[data-p-pizarra="bar"] .pz-polvo i:nth-child(4) { --pz: 5; }
+  html[data-p-pizarra="bar"] .pz-polvo i:nth-child(5) { --pz: 2; }
+  html[data-p-pizarra="bar"] .pz-polvo i:nth-child(6) { --pz: 4; }
+}
+
+@keyframes pzHamaca {
+  0% { transform: rotate(-3.2deg); }
+  28% { transform: rotate(2.1deg); }
+  52% { transform: rotate(-1.2deg); }
+  74% { transform: rotate(0.55deg); }
+  90% { transform: rotate(-0.2deg); }
+  100% { transform: rotate(0deg); }
+}
+
+@keyframes pzTrazo {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes pzPapel {
+  from { opacity: 0; transform: translateY(-8px) rotate(5deg) scale(0.94); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes pzTizaCae {
+  0% { translate: -6px -22px; rotate: -24deg; }
+  100% { translate: 0 0; rotate: -1.5deg; }
+}
+
+@keyframes pzPolvo {
+  0% { opacity: 0; translate: 0 -34px; }
+  25% { opacity: 0.85; }
+  100% { opacity: 0; translate: 2px 12px; }
+}
+
+/* ==========================================================================
+   PRUEBA "demo" · el buscador de Beelup para probar y la pantallita fiel
+   - .bd: la demostración de la tarjeta (components/BeelupDemo.jsx). Campos
+     blancos con el texto en mayúsculas y el campo que todavía no toca,
+     apagado, como en Beelup. Va rotulada "Demostración".
+   - .bt-fiel: la pantallita del tutorial, dibujada como Beelup en el celu.
+   ========================================================================== */
+.bd {
+  display: grid;
+  gap: 10px;
+  margin-top: 6px;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px dashed rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.bd-rotulo {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.bd-rotulo b {
+  color: #fff;
+}
+
+.bd-chip {
+  flex: none;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #fff;
+  color: #1a1204;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.bd-campos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.bd-campo {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.bd-lab {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.bd-campo select,
+.bd-fijo {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 34px 0 12px;
+  border: 0;
+  border-radius: 6px;
+  background-color: #f7f8fa;
+  color: #141c33;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.bd-campo select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M0 0h12L6 8z' fill='%23141c33'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 11px 7px;
+  cursor: pointer;
+}
+
+/* Sin elegir: el texto del campo, en gris (5,7:1 sobre el blanco) y sin
+   mayúsculas, como el de Beelup. */
+.bd-campo:not(.is-lleno) select {
+  color: #5c6370;
+  text-transform: none;
+}
+
+.bd-campo select option {
+  color: #141c33;
+  text-transform: uppercase;
+}
+
+/* Todavía no toca: apagado, como en Beelup. */
+.bd-campo.is-espera select {
+  background-color: rgba(247, 248, 250, 0.62);
+  color: #2e3440;
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+.bd-campo.is-espera .bd-lab {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.bd-campo select:focus-visible {
+  outline: 3px solid var(--bl-hi, #ffc24d);
+  outline-offset: 2px;
+}
+
+.bd-fijo {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.bd-fijo i {
+  position: absolute;
+  right: 12px;
+  font-style: normal;
+  font-size: 17px;
+  line-height: 1;
+  color: #6b7280;
+}
+
+.bd-estado {
+  min-height: 4.2em;
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.bd-estado b {
+  color: var(--bl-hi, #ffc24d);
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  /* En el celu, apilados (así se ven en Beelup) y con letra de 16 px: el
+     iPhone no acerca la pantalla al tocar el campo. */
+  .bd-campos {
+    grid-template-columns: 1fr;
+  }
+
+  .bd-campo select,
+  .bd-fijo {
+    min-height: 46px;
+    font-size: 16px;
+  }
+
+  .bd-estado {
+    min-height: 5.6em;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bd.av-listo:not(.av-go) .bl-tipeo > span {
+    opacity: 0;
+  }
+
+  .bd.av-go .bl-tipeo > span {
+    animation: blLetra 90ms linear both;
+    animation-delay: calc(200ms + var(--c) * 45ms);
+  }
+
+  /* El campo que toca ahora late una vez, para invitar a tocarlo. */
+  .bd.av-go .bd-campo:not(.is-lleno, .is-espera) select {
+    animation: bdInvita 1.6s ease 1s 2 both;
+  }
+
+  /* Demostración completa: el botón de verdad se aprieta y brilla. */
+  .bl-btn.bd-listo {
+    animation: blAprieta 0.55s ease both;
+  }
+
+  .bl-btn.bd-listo::after {
+    animation: blBrillo 0.9s ease-in-out 0.3s both;
+  }
+}
+
+@keyframes bdInvita {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 194, 77, 0);
+  }
+  40% {
+    box-shadow: 0 0 0 5px rgba(255, 194, 77, 0.55);
+  }
+}
+
+/* ---------- Tutorial: la pantallita como Beelup en el celu ---------- */
+.bt-mock.bt-fiel {
+  height: 312px;
+  background:
+    linear-gradient(180deg, rgba(10, 12, 14, 0.62), rgba(10, 12, 14, 0.5) 45%, rgba(10, 12, 14, 0.66)),
+    radial-gradient(120px 90px at 22% 78%, #6d7f4a, transparent 70%),
+    radial-gradient(130px 110px at 78% 62%, #8a7a66, transparent 70%),
+    radial-gradient(160px 80px at 50% 8%, #8f98a3, transparent 75%),
+    linear-gradient(180deg, #59616a, #4a5446 60%, #3d4a33);
+  color: #fff;
+}
+
+.bt-fiel-bar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 10px 4px;
+  font-size: 14px;
+}
+
+.bt-fiel-marca {
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.bt-fiel-marca i {
+  font-style: normal;
+  font-weight: 300;
+}
+
+.bt-fiel-menu {
+  width: 22px;
+  height: 16px;
+  margin-left: auto;
+  border: 1.5px solid #fff;
+  border-radius: 4px;
+  background: linear-gradient(#fff, #fff) center 3.5px / 11px 1.5px no-repeat,
+    linear-gradient(#fff, #fff) center 7px / 11px 1.5px no-repeat,
+    linear-gradient(#fff, #fff) center 10.5px / 11px 1.5px no-repeat;
+}
+
+.bt-fiel-tit {
+  padding: 8px 8px 6px;
+  text-align: center;
+  font-family: var(--font-poppins, inherit);
+  font-size: 15px;
+  font-weight: 800;
+  text-transform: uppercase;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+
+.bt-fiel-campos {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 9px;
+}
+
+.bt-fcampo {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 29px;
+  padding: 0 24px 0 9px;
+  border: 2px solid transparent;
+  border-radius: 5px;
+  background: #f7f8fa;
+  color: #141c33;
+}
+
+.bt-fcampo::after {
+  content: "";
+  position: absolute;
+  right: 9px;
+  top: 50%;
+  margin-top: -2px;
+  border: 4.5px solid transparent;
+  border-top-color: #141c33;
+  border-bottom: 0;
+}
+
+.bt-fcampo b {
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.bt-fcampo.is-vacio {
+  background: rgba(247, 248, 250, 0.62);
+}
+
+.bt-fcampo.is-vacio b {
+  color: #3a4150;
+  text-transform: none;
+}
+
+.bt-fcampo.is-vacio::after {
+  border-top-color: #6b7280;
+}
+
+.bt-fcampo.is-foco {
+  z-index: 2;
+  border-color: #f6a21c;
+  box-shadow: 0 0 0 4px rgba(246, 162, 28, 0.3);
+}
+
+/* El desplegable abierto: tapa los campos de abajo, como en Beelup. */
+.bt-fops {
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  top: calc(100% + 3px);
+  display: flex;
+  flex-direction: column;
+  padding: 3px 0;
+  border-radius: 5px;
+  background: #fff;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.4);
+}
+
+.bt-fops span {
+  padding: 3px 9px;
+  font-size: 11.5px;
+  text-transform: uppercase;
+  color: #1c2a55;
+}
+
+.bt-fops .is-el {
+  background: #fdeccb;
+  font-weight: 700;
+}
+
+.bt-fops .is-raya {
+  height: 7px;
+  margin: 5px 40% 5px 9px;
+  padding: 0;
+  border-radius: 4px;
+  background: #d5d9e0;
+}
+
+.bt-fcampo .bt-dedo {
+  left: auto;
+  right: 26px;
+  bottom: -20px;
+  z-index: 3;
+}
+
+.bt-fver {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 30px;
+  margin-top: 4px;
+  border-radius: 5px;
+  background: #e8a020;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  opacity: 0.55;
+}
+
+.bt-fver .bt-dedo {
+  left: auto;
+  right: 14%;
+}
+
+.bt-fver.is-foco {
+  opacity: 1;
+  box-shadow: 0 0 0 4px rgba(246, 162, 28, 0.35);
+}
+
+.bt-fiel .bt-mock-paso {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* El desplegable se abre al llegar al paso. */
+  .bt-slide.is-act .bt-fops {
+    transform-origin: 50% 0;
+    animation: btAbre 0.28s ease 0.12s both;
+  }
+}
+
+@keyframes btAbre {
+  from {
+    opacity: 0;
+    transform: scaleY(0.6);
+  }
+}
+
+/* El horario de Beelup va en rangos con la "a" en minúscula ("20:00 a
+   21:40"): estos campos no pasan el texto a mayúsculas. */
+.bd-campo.bd-rango select,
+.bd-campo.bd-rango select option,
+.bd-campo.bd-rango select optgroup,
+.bt-fcampo.bt-f-horario:not(.is-vacio) b,
+.bt-fcampo.bt-f-horario .bt-fops span {
+  text-transform: none;
+}
+
+/* Beelup con el ejemplo para probar: la columna de texto quedó mucho más
+   alta y el celular, centrado, dejaba un hueco grande arriba. Sube a la
+   altura del título. Solo en pantallas medianas: desde 1200 px la tarjeta es
+   más baja y el celular centrado queda bien. */
+@media (min-width: 900px) and (max-width: 1199px) {
+  html[data-p-demo="fiel"] .bl-phone-wrap {
+    align-self: start;
+    padding-top: 72px;
+  }
+}

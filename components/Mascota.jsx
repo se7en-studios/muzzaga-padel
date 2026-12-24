@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { mascotaNavidad } from "../lib/navidad";
 
 // Muzzaguito · una sola versión (mismo render en todas las poses), tres
 // tamaños. XL es la del hero (HeroMascot, la única que reacciona); acá van
@@ -31,10 +32,12 @@ const SIZES = {
  * @param {{ pose: keyof typeof POSES, size?: "m" | "s", alt?: string, className?: string, priority?: boolean }} props
  */
 export default function Mascota({ pose, size = "m", alt = "", className = "", priority = false }) {
-  const [width, height] = POSES[pose];
+  // En Navidad, la pose usa su versión disfrazada si ya existe (lib/navidad.js).
+  const festiva = mascotaNavidad(pose);
+  const [width, height] = festiva ? [festiva.width, festiva.height] : POSES[pose];
   return (
     <Image
-      src={`/img/mascotas/muzzaguito-${pose}.webp`}
+      src={festiva ? festiva.src : `/img/mascotas/muzzaguito-${pose}.webp`}
       alt={alt}
       width={width}
       height={height}

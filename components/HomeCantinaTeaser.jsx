@@ -92,7 +92,43 @@ export default function HomeCantinaTeaser({ photos, featured }) {
               precios vienen de la carta que carga el club. */}
           {groups.length > 0 && (
             <div className="menu-board tc-pizarra">
+              {/* PRUEBA "pizarra" (lib/pruebas.js): adornos de la pizarra de
+                  bar. Son decorativos y solo se muestran con esa variante
+                  (app/secciones/pruebas.css); con la actual no ocupan lugar. */}
+              <span className="pz-deco" aria-hidden="true">
+                {/* Filtro de tiza para el título (borde irregular y grano). */}
+                <svg className="pz-defs" width="0" height="0" focusable="false">
+                  <filter id="pz-tiza" x="-4%" y="-12%" width="108%" height="124%">
+                    <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="4" result="n" />
+                    <feDisplacementMap in="SourceGraphic" in2="n" scale="1.7" xChannelSelector="R" yChannelSelector="G" result="d" />
+                    <feTurbulence type="fractalNoise" baseFrequency="1.5" numOctaves="1" seed="9" result="g" />
+                    <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.15 1.5" result="m" />
+                    <feComposite in="d" in2="m" operator="in" />
+                  </filter>
+                </svg>
+                {/* El clavo y la soga de la que cuelga. */}
+                <svg className="pz-soga" viewBox="0 0 400 56" preserveAspectRatio="none" focusable="false">
+                  <path d="M26 56 200 9 374 56" />
+                  <path className="pz-soga-luz" d="M26 56 200 9 374 56" />
+                </svg>
+                <i className="pz-clavo" />
+                {/* La repisa con las tizas y el borrador. */}
+                <span className="pz-repisa">
+                  <i className="pz-borrador" />
+                  <i className="pz-tizita pz-tizita-a" />
+                  <i className="pz-tizita pz-tizita-b" />
+                </span>
+                {/* Polvo de tiza que cae mientras se escribe. */}
+                <span className="pz-polvo">
+                  <i /><i /><i /><i /><i /><i />
+                </span>
+              </span>
               <div className="menu-board-head">
+                {/* Raya de tiza hecha a mano (reemplaza la línea punteada). */}
+                <svg className="pz-raya" viewBox="0 0 600 10" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                  <path pathLength="1" d="M2 6C60 3 96 8 150 5s118-2 170 1 96 2 140-1 92 0 136 2" />
+                  <path pathLength="1" d="M8 8.5c70-2 140 1 210-.5s150 1 220 0 110-1 156 .5" />
+                </svg>
                 <span className="menu-board-title">
                   <span className="tc-pizarra-pelota" aria-hidden="true" />
                   Lo más pedido
@@ -150,6 +186,9 @@ export default function HomeCantinaTeaser({ photos, featured }) {
               {/* La carta acepta el QR de cada mesa o cancha (?mesa=…): el
                   pedido sale con esa entrega ya puesta. */}
               <div className="tc-pizarra-pie">
+                <svg className="pz-raya" viewBox="0 0 600 10" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                  <path pathLength="1" d="M3 5c50 3 110-2 168 0s120 3 176 0 100-3 150 0 70 1 100 0" />
+                </svg>
                 <p className="tc-pizarra-qr">
                   <Smartphone size={22} strokeWidth={2} aria-hidden="true" />
                   <span>

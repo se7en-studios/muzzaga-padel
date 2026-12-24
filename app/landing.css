@@ -631,7 +631,9 @@ body {
 
 @media (prefers-reduced-motion: no-preference) {
   .ticker-track {
-    animation: tickerMove 38s linear infinite;
+    /* Son cuatro copias y se corre la mitad (dos): 76 s es la misma
+       velocidad que los 38 s de cuando eran dos. */
+    animation: tickerMove 76s linear infinite;
   }
 }
 

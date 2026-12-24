@@ -549,25 +549,36 @@ export default function BookingCalendar({
             }}
             aria-pressed={day.iso === activeDate}
           >
-            <span className="booking-date-day">
-              {day.dayName}
-              {day.isWeekend && (
-                <span className="booking-date-weekend-badge">Finde</span>
-              )}
-            </span>
+            {/* Tres renglones, siempre en el mismo lugar: el día, el número y
+                abajo el estado (libres, lleno o cerrado). "Finde" es una
+                marca chica en la esquina: no comparte renglón con el día. */}
+            {day.isWeekend && (
+              <span className="booking-date-finde">
+                <span className="sr-only">Fin de semana, </span>
+                <span aria-hidden="true">Finde</span>
+              </span>
+            )}
+            <span className="booking-date-day">{day.dayName}</span>
             <span className="booking-date-num">{day.dayNumber}</span>
             <span className="booking-date-month">{day.monthName}</span>
-            {/* Cartel visible de "cerrado" (el lector ya escucha ", cerrado"). */}
+            {/* Cartel visible de "cerrado" (el lector ya escucha ", cerrado"):
+                lleva una cruz dibujada, no depende solo del color. */}
             {day.closed && (
-              <span className="booking-date-closed-tag" aria-hidden="true">
+              <span className="booking-date-estado is-cerrado" aria-hidden="true">
                 Cerrado
               </span>
             )}
             {day.closed && <span className="sr-only">, cerrado</span>}
             {n !== null && (
-              <span className="booking-date-libres">
+              <span className={`booking-date-estado ${n === 0 ? "is-lleno" : "is-libres"}`}>
                 <span className="sr-only">, </span>
-                {n === 0 ? "Lleno" : `${n} libre${n === 1 ? "" : "s"}`}
+                {n === 0 ? (
+                  "Lleno"
+                ) : (
+                  <>
+                    <b>{n}</b> libre{n === 1 ? "" : "s"}
+                  </>
+                )}
               </span>
             )}
           </button>
@@ -681,22 +692,31 @@ export default function BookingCalendar({
         {/* Mientras carga se muestra igual (con "Buscando…"), así la grilla
             no salta cuando llegan los turnos. */}
         {!activeDay?.closed && !loadError && (
-          <div className="booking-dia-resumen" role="status">
-            <span className="booking-dia-nombre">
-              {activeDay?.iso === days[0].iso ? "Hoy, " : ""}
-              {diaLargo}
-            </span>
-            {cargado ? (
-              <span className={`booking-dia-libres${libres.length ? "" : " is-cero"}`}>
-                {libres.length === 0
-                  ? "Sin turnos libres"
-                  : libres.length === 1
-                    ? "1 turno libre"
-                    : `${libres.length} turnos libres`}
-              </span>
-            ) : (
-              <span className="booking-dia-libres is-cargando">Buscando turnos…</span>
-            )}
+          <div className="booking-dia-resumen">
+            {/* El día y, pegado, cuántos turnos le quedan: un solo renglón
+                de texto (antes el número iba en una píldora verde). */}
+            <p className="booking-dia-titulo" role="status">
+              <span className="booking-dia-nombre">
+                {activeDay?.iso === days[0].iso ? "Hoy, " : ""}
+                {diaLargo}
+              </span>{" "}
+              {cargado ? (
+                <span className={`booking-dia-libres${libres.length ? "" : " is-cero"}`}>
+                  {libres.length === 0 ? (
+                    "Sin turnos libres"
+                  ) : (
+                    <>
+                      <b>{libres.length}</b>{" "}
+                      {libres.length === 1 ? "turno libre" : "turnos libres"}
+                    </>
+                  )}
+                </span>
+              ) : (
+                <span className="booking-dia-libres is-cargando">Buscando turnos…</span>
+              )}
+            </p>
+            {/* Acceso rápido: el próximo turno libre, con la hora y la cancha
+                como datos. Toma ese turno, igual que tocarlo en la grilla. */}
             {(!cargado || libres.length > 0) && !selected && (
               <button
                 type="button"
@@ -704,17 +724,26 @@ export default function BookingCalendar({
                 disabled={!cargado}
                 onClick={() => cargado && pickSlot(libres[0])}
               >
+                <span className="bdp-rotulo">Próximo turno libre</span>
                 {cargado ? (
-                  <>
-                    Tomar el de las {libres[0].start}
-                    {courtFilter === "all" && courts.length > 1
-                      ? ` · ${courts.find((c) => c.id === libres[0].courtId)?.name || ""}`
-                      : ""}
-                  </>
+                  <span className="bdp-datos">
+                    <span className="sr-only">: </span>
+                    <span className="bdp-hora">{libres[0].start}</span>
+                    {courtFilter === "all" && courts.length > 1 && (
+                      <span className="bdp-cancha">
+                        <span className="sr-only">, </span>
+                        {courts.find((c) => c.id === libres[0].courtId)?.name || ""}
+                      </span>
+                    )}
+                  </span>
                 ) : (
-                  "Buscando el primero libre"
+                  <span className="bdp-datos bdp-buscando">Buscando…</span>
                 )}
-                <span className="booking-dia-flecha" aria-hidden="true">→</span>
+                <span className="bdp-accion">
+                  <span className="sr-only">. </span>
+                  Tomar
+                  <span className="booking-dia-flecha" aria-hidden="true">→</span>
+                </span>
               </button>
             )}
           </div>

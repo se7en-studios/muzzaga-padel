@@ -8,6 +8,7 @@ import { CLUB_INFO } from "../data/club";
 import { formatARS } from "../lib/format";
 import { tournamentDateText } from "../lib/tournament";
 import { useVista } from "../lib/useVista";
+import { usePrueba } from "../lib/usePrueba";
 
 // Fotos y textos: Configuración → Sitio web → Torneos en el inicio.
 const FEATURED_SLOTS = [
@@ -94,9 +95,60 @@ function Llave() {
   );
 }
 
+/**
+ * Copita del cuadro de honor: dibujo propio, hecho a medida para esta
+ * cabecera (no es un ícono reutilizado). Copa naranja de la marca con asas y
+ * pie en el color del texto, y una pelota de pádel asomando adentro.
+ */
+function Copita() {
+  return (
+    <svg viewBox="0 0 40 40" focusable="false">
+      <defs>
+        <linearGradient id="copita-copa" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#ffa55c" />
+          <stop offset="0.5" stopColor="#e8722a" />
+          <stop offset="1" stopColor="#b84c0c" />
+        </linearGradient>
+        <radialGradient id="copita-pelota" cx="0.35" cy="0.3" r="0.8">
+          <stop offset="0" stopColor="#f4ff8a" />
+          <stop offset="0.55" stopColor="#d7f03a" />
+          <stop offset="1" stopColor="#9fba16" />
+        </radialGradient>
+      </defs>
+      {/* Asas */}
+      <path
+        className="copita-tinta-trazo"
+        d="M11 11.5H6.2c.2 6 2.6 9 7.2 10M29 11.5h4.8c-.2 6-2.6 9-7.2 10"
+        fill="none"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      {/* La pelota asoma por el borde */}
+      <g className="copita-pelota">
+        <circle cx="20" cy="8.6" r="5.6" fill="url(#copita-pelota)" />
+        <path d="M15.6 6.2c2.6 1 4.2 3 4.6 6" fill="none" stroke="#fff" strokeOpacity=".9" strokeWidth="1.1" strokeLinecap="round" />
+      </g>
+      {/* Copa */}
+      <path d="M9.6 9h20.8v6.2c0 6.6-4.4 11-10.4 11S9.6 21.8 9.6 15.2z" fill="url(#copita-copa)" />
+      <path d="M9.6 9h20.8v2.4H9.6z" fill="#fff" fillOpacity=".22" />
+      <path d="M13.2 13.4c0 4.4 1.4 7.2 3.8 8.8" fill="none" stroke="#fff" strokeOpacity=".6" strokeWidth="1.5" strokeLinecap="round" />
+      {/* Pie */}
+      <path d="M17.6 25.6h4.8l.8 4.4h-6.4z" fill="#b84c0c" />
+      <rect className="copita-tinta" x="11.4" y="29.6" width="17.2" height="4" rx="1.6" />
+      <rect className="copita-tinta" x="8.6" y="33.2" width="22.8" height="4.2" rx="1.8" />
+      <rect x="16" y="30.8" width="8" height="1.7" rx=".85" fill="#e8722a" />
+    </svg>
+  );
+}
+
 /** `tournament`: el próximo con inscripción abierta (lo crea el admin en Torneos). */
 export default function HomeTorneosTeaser({ photos, tournament }) {
   const openLightbox = useLightbox();
+  // PRUEBA "copa" (lib/pruebas.js): "actual" = emoji, "trofeo" = el ícono 3D
+  // del sitio, "propia" = la copita dibujada para esta cabecera. La placa de
+  // madera de los pies (prueba "honor") es solo CSS (app/secciones/pruebas.css).
+  const copa = usePrueba("copa");
   const featured = FEATURED_SLOTS.map((id) => ({ id, ...photos[id] })).filter(
     (p) => p.src,
   );
@@ -242,9 +294,24 @@ export default function HomeTorneosTeaser({ photos, tournament }) {
             su medalla y el marco del color del puesto (según la leyenda). */}
         <div className="tn-honor-cabeza" ref={honorRef}>
           <h3 className="tn-honor">
-            <span className="tn-honor-copa" aria-hidden="true">
-              🏆
-            </span>
+            {copa === "propia" ? (
+              <span className="tn-honor-copa is-dibujada" aria-hidden="true">
+                <Copita />
+              </span>
+            ) : copa === "trofeo" ? (
+              <span className="tn-honor-copa is-propia" aria-hidden="true">
+                <Image
+                  src="/img/iconos/biblioteca/icono-trofeo.webp"
+                  alt=""
+                  width={34}
+                  height={34}
+                />
+              </span>
+            ) : (
+              <span className="tn-honor-copa" aria-hidden="true">
+                🏆
+              </span>
+            )}
             Cuadro de honor
           </h3>
           <Link href="/torneos" className="tn-honor-link">
@@ -278,21 +345,27 @@ export default function HomeTorneosTeaser({ photos, tournament }) {
                       alt={photo.alt || ""}
                       fill
                       loading="lazy"
-                      sizes="(max-width: 640px) 66vw, (max-width: 1023px) 34vw, 230px"
+                      sizes="(max-width: 640px) 66vw, (max-width: 1023px) 36vw, 280px"
                       className="tn-foto-img"
                     />
-                    {medal && (
-                      <span
-                        className={`tn-medalla is-${medal}`}
-                        aria-hidden="true"
-                      >
-                        {PUESTO[medal]}
-                      </span>
-                    )}
-                    {photo.caption && (
-                      <span className="tn-foto-cap">{photo.caption}</span>
-                    )}
                   </button>
+                  {/* Medalla y leyenda van debajo: nada tapa la foto ni el
+                      cartel del premio. */}
+                  {(medal || photo.caption) && (
+                    <p className="tn-foto-pie">
+                      {medal && (
+                        <span
+                          className={`tn-medalla is-${medal}`}
+                          aria-hidden="true"
+                        >
+                          {PUESTO[medal]}
+                        </span>
+                      )}
+                      {photo.caption && (
+                        <span className="tn-foto-cap">{photo.caption}</span>
+                      )}
+                    </p>
+                  )}
                 </li>
               );
             })}

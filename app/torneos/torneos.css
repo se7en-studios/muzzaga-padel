@@ -2123,3 +2123,394 @@
     outline-color: #5fe39a;
   }
 }
+
+/* ==========================================================================
+   PODIO · las fotos son las protagonistas
+   - La foto se ve entera (3:4, su proporción real): la medalla y la leyenda
+     van debajo, no encima de las caras ni del cartel del premio.
+   - Un solo borde fino para todas; el puesto lo dice la medalla.
+   - En compu la fila se abre más que la columna de texto y ocupa el ancho:
+     con uno o dos podios las fotos crecen (hasta 520 px) y van centradas,
+     en vez de dejar media pantalla vacía a la derecha.
+   ========================================================================== */
+.tg-ficha {
+  min-width: 0;
+  margin: 0;
+}
+
+.tg-podio .tg-thumb {
+  border: 1px solid rgba(13, 22, 56, 0.16);
+  border-radius: 14px;
+  box-shadow: 0 20px 36px -26px rgba(13, 22, 56, 0.6);
+}
+
+.tg-ficha-pie {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 2px 0;
+}
+
+.tg-ficha-texto {
+  font-family: var(--tt-display);
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--color-ink);
+  text-wrap: balance;
+}
+
+/* La medalla, ahora una ficha al lado de la leyenda (sin cinta). */
+.tg-ficha-pie .tg-medalla {
+  position: static;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-width: 0;
+  font-size: 15px;
+  box-shadow:
+    0 0 0 1px rgba(13, 22, 56, 0.18),
+    0 4px 10px -4px rgba(0, 0, 0, 0.45);
+}
+
+.tg-ficha-pie .tg-medalla::before {
+  display: none;
+}
+
+@media (min-width: 641px) {
+  .tg-podio {
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    justify-content: center;
+    gap: 22px;
+  }
+
+  .tg-podio[data-n="1"] {
+    grid-template-columns: minmax(0, 520px);
+  }
+
+  .tg-podio[data-n="2"] {
+    grid-template-columns: repeat(2, minmax(0, 520px));
+  }
+}
+
+@media (min-width: 1280px) {
+  .tg-podio {
+    margin-inline: calc((100% - min(1400px, 100vw - 64px)) / 2);
+  }
+}
+
+@media (max-width: 640px) {
+  .tg-podio[data-n="1"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tg-ficha-pie {
+    gap: 8px;
+    padding-top: 9px;
+  }
+
+  .tg-ficha-texto {
+    font-size: 15px;
+  }
+
+  .tg-ficha-pie .tg-medalla {
+    width: 28px;
+    height: 28px;
+    font-size: 13px;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .tg-podio .tg-thumb {
+    border-color: rgba(255, 255, 255, 0.18);
+    box-shadow: 0 20px 36px -26px rgba(0, 0, 0, 0.95);
+  }
+
+  .tg-ficha-pie .tg-medalla {
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* La medalla ya no cuelga de la foto: aparece junto con su leyenda. */
+  .tg-torneo.is-in .tg-ficha-pie .tg-medalla {
+    transform-origin: 50% 50%;
+    animation: tt-sube 0.5s var(--ease, ease-out) calc(0.5s + var(--n, 0) * 0.09s) both;
+  }
+}
+
+/* ==========================================================================
+   DISTINTIVOS DE PRIMER Y SEGUNDO PUESTO: la medalla fotográfica (ver torneos-pulido.css
+   en la portada). El tercero conserva la ficha por ahora.
+   ========================================================================== */
+.tg-ficha-pie .tg-medalla:is(.is-oro, .is-plata) {
+  width: 56px;
+  height: 56px;
+  margin-block: -12px;
+  border-radius: 50%;
+  background: center / contain no-repeat;
+  background-image: url("/img/medalla-primer-puesto.webp");
+  box-shadow: none;
+  color: transparent;
+  font-size: 0;
+  filter: contrast(1.28) saturate(1.12) drop-shadow(0 3px 5px rgba(60, 40, 0, 0.35));
+}
+
+@media (max-width: 640px) {
+  .tg-ficha-pie .tg-medalla:is(.is-oro, .is-plata) {
+    width: 46px;
+    height: 46px;
+    margin-block: -9px;
+    font-size: 0;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .tg-ficha-pie .tg-medalla:is(.is-oro, .is-plata) {
+    box-shadow: none;
+    filter: contrast(1.28) saturate(1.12) drop-shadow(0 3px 6px rgba(0, 0, 0, 0.6));
+  }
+}
+
+.tg-ficha-pie .tg-medalla.is-plata {
+  background-image: url("/img/medalla-segundo-puesto.webp");
+  filter: contrast(1.22) drop-shadow(0 3px 5px rgba(20, 30, 60, 0.35));
+}
+
+@media (prefers-color-scheme: dark) {
+  .tg-ficha-pie .tg-medalla.is-plata {
+    filter: contrast(1.22) drop-shadow(0 3px 6px rgba(0, 0, 0, 0.6));
+  }
+}
+
+/* ==========================================================================
+   PIE DEL PODIO · una placa de madera unida a la foto
+   La medalla y el rótulo dejaban de leerse como parte de la foto: quedaban
+   sueltos debajo. Ahora la ficha es una sola pieza: la foto arriba y, pegada
+   a su borde inferior, una placa (nogal, hecha con degradés: no suma
+   imágenes) con la medalla y el rótulo en blanco.
+   El material vive en --placa-*: para probar otro, se cambia solo acá.
+   ========================================================================== */
+.tg-ficha {
+  --placa-fondo: linear-gradient(180deg, #74492b 0%, #5c3820 46%, #4a2b17 100%);
+  --placa-veta:
+    repeating-linear-gradient(
+      91.2deg,
+      rgba(255, 226, 190, 0.05) 0 2px,
+      transparent 2px 9px,
+      rgba(40, 18, 6, 0.16) 9px 10px,
+      transparent 10px 23px,
+      rgba(255, 226, 190, 0.035) 23px 27px,
+      transparent 27px 41px,
+      rgba(40, 18, 6, 0.12) 41px 43px,
+      transparent 43px 61px
+    );
+  --placa-canto: rgba(255, 224, 186, 0.3);
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  /* La sombra del pie: la pieza entera apoya sobre la página. */
+  box-shadow:
+    0 22px 30px -20px rgba(13, 22, 56, 0.6),
+    0 6px 10px -6px rgba(30, 14, 4, 0.45);
+}
+
+.tg-podio .tg-ficha .tg-thumb {
+  flex: none;
+  border-bottom: 0;
+  border-radius: 14px 14px 0 0;
+  box-shadow: none;
+}
+
+/* La foto ya no se levanta sola: se despegaría de su placa. */
+.tg-podio .tg-ficha .tg-thumb:hover {
+  transform: none;
+}
+
+.tg-podio .tg-ficha .tg-thumb img {
+  transition: filter var(--t-hover, 0.18s) var(--ease, ease);
+}
+
+.tg-podio .tg-ficha .tg-thumb:hover img {
+  filter: brightness(1.07);
+}
+
+.tg-ficha .tg-ficha-pie {
+  flex: 1;
+  gap: 12px;
+  min-height: 68px;
+  padding: 9px 14px 10px 12px;
+  border-radius: 0 0 14px 14px;
+  background: var(--placa-veta), var(--placa-fondo);
+  box-shadow:
+    inset 0 1px 0 var(--placa-canto),
+    inset 0 10px 12px -10px rgba(20, 8, 2, 0.75),
+    inset 0 -2px 0 rgba(20, 8, 2, 0.35);
+}
+
+.tg-ficha .tg-ficha-texto {
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(20, 8, 2, 0.75);
+}
+
+/* La medalla entra entera en la placa (48 px + aire): no roza la foto. */
+.tg-ficha .tg-ficha-pie .tg-medalla:is(.is-oro, .is-plata) {
+  width: 48px;
+  height: 48px;
+  margin-block: 0;
+  filter: contrast(1.28) saturate(1.12) drop-shadow(0 3px 4px rgba(20, 8, 2, 0.7));
+}
+
+.tg-ficha .tg-ficha-pie .tg-medalla.is-plata {
+  filter: contrast(1.22) drop-shadow(0 3px 4px rgba(20, 8, 2, 0.7));
+}
+
+.tg-ficha .tg-ficha-pie .tg-medalla:not(.is-oro, .is-plata) {
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.25),
+    0 3px 5px rgba(20, 8, 2, 0.6);
+}
+
+@media (max-width: 640px) {
+  .tg-ficha .tg-ficha-pie {
+    gap: 8px;
+    min-height: 56px;
+    padding: 8px 10px 9px 8px;
+  }
+
+  .tg-ficha .tg-ficha-pie .tg-medalla:is(.is-oro, .is-plata) {
+    width: 38px;
+    height: 38px;
+    margin-block: 0;
+  }
+
+  .tg-ficha .tg-ficha-texto {
+    font-size: 14.5px;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .tg-ficha {
+    box-shadow: 0 22px 32px -20px rgba(0, 0, 0, 0.95);
+  }
+
+  .tg-podio .tg-ficha .tg-thumb {
+    box-shadow: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Entra la pieza completa (foto + placa), no cada parte por su lado. */
+  .tg-fx .tg-torneo:not(.is-in) .tg-ficha {
+    opacity: 0;
+  }
+
+  .tg-torneo.is-in .tg-ficha {
+    animation: tt-sube 0.5s var(--ease, ease-out) calc(0.35s + var(--n, 0) * 0.09s) both;
+  }
+
+  .tg-fx .tg-torneo .tg-ficha .tg-thumb,
+  .tg-fx .tg-torneo .tg-ficha .tg-ficha-pie .tg-medalla,
+  .tg-torneo.is-in .tg-ficha .tg-thumb,
+  .tg-torneo.is-in .tg-ficha .tg-ficha-pie .tg-medalla {
+    opacity: 1;
+    animation: none;
+  }
+}
+
+/* ==========================================================================
+   PRUEBA (provisoria) · placa con textura fotográfica de madera
+   Reemplaza el nogal hecho con degradés por una foto de madera oscura
+   (/img/torneos/placa-madera.webp, recorte optimizado del original 2K).
+   PARA VOLVER A LA PLACA CSS: borrar este bloque entero; no hay nada más
+   que tocar.
+   La textura va a tamaño fijo (680 px de ancho, sin estirar): la veta no se
+   deforma con el ancho de la ficha y cada ficha muestra otro tramo. Encima,
+   un velo oscuro parejo para el contraste del texto blanco.
+   ========================================================================== */
+.tg-ficha .tg-ficha-pie {
+  background:
+    linear-gradient(180deg, rgba(20, 8, 2, 0), rgba(20, 8, 2, 0.14)),
+    url("/img/torneos/placa-madera.webp") calc(var(--n, 0) * -31px) calc(-8px - var(--n, 0) * 17px) / 680px auto
+      no-repeat,
+    #43260f;
+}
+/* ============================ fin de la prueba ============================ */
+
+/* ==========================================================================
+   PRUEBA (exploratoria) · banditas en V detrás de las medallas 1 y 2
+   Dos tramos cortos de cinta (rojo-azul-rojo, con trama de tela y un poco de
+   onda) que asoman en la unión de la foto con la placa y bajan por detrás de
+   la medalla. Es un SVG en línea: no suma archivos ni toca el HTML.
+   Se elige en lib/pruebas.js, clave "cintas": "a" (esta), "b" (la de abajo)
+   o "no" (sin cintas). PARA RETIRARLAS DEL TODO: borrar este bloque entero.
+   ========================================================================== */
+html:not([data-p-cintas="no"]) .tg-ficha:is(.is-oro, .is-plata) .tg-ficha-pie {
+  position: relative;
+}
+
+html:not([data-p-cintas="no"]) .tg-ficha:is(.is-oro, .is-plata) .tg-ficha-pie::before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  bottom: 50%;
+  left: 5px;
+  width: 62px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 40' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cfilter id='t' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1 0.55' numOctaves='2' seed='7' result='n'/%3E%3CfeColorMatrix in='n' type='matrix' values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.9 0 0 0 -0.32' result='g'/%3E%3CfeComposite in='g' in2='SourceGraphic' operator='in' result='gm'/%3E%3CfeMerge%3E%3CfeMergeNode in='SourceGraphic'/%3E%3CfeMergeNode in='gm'/%3E%3C/feMerge%3E%3C/filter%3E%3Cpattern id='h' width='1.6' height='1.6' patternUnits='userSpaceOnUse' patternTransform='rotate%2828%29'%3E%3Crect width='1.6' height='.7' fill='%23fff' fill-opacity='.11'/%3E%3C/pattern%3E%3ClinearGradient id='a' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23000' stop-opacity='.34'/%3E%3Cstop offset='.14' stop-color='%23000' stop-opacity='.05'/%3E%3Cstop offset='.36' stop-color='%23fff' stop-opacity='.24'/%3E%3Cstop offset='.58' stop-color='%23000' stop-opacity='.24'/%3E%3Cstop offset='.8' stop-color='%23fff' stop-opacity='.1'/%3E%3Cstop offset='1' stop-color='%23000' stop-opacity='.4'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23000' stop-opacity='.34'/%3E%3Cstop offset='.2' stop-color='%23fff' stop-opacity='.2'/%3E%3Cstop offset='.46' stop-color='%23000' stop-opacity='.26'/%3E%3Cstop offset='.7' stop-color='%23fff' stop-opacity='.16'/%3E%3Cstop offset='1' stop-color='%23000' stop-opacity='.42'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg filter='url%28%23t%29'%3E%3Cpath d='M56 0C58 13 45 22 40 40L35.9 40C40.6 23 53.2 13.3 51.6 0Z' fill='%23c21a2e'/%3E%3Cpath d='M51.7 0C53.4 13.3 40.7 23 36 40L32 40C36.3 24 48.6 13.7 47.3 0Z' fill='%231f3f9e'/%3E%3Cpath d='M47.4 0C48.8 13.7 36.4 24 32.1 40L28 40C32 25 44 14 43 0Z' fill='%23c21a2e'/%3E%3Cpath d='M56 0C58 13 45 22 40 40L28 40C32 25 44 14 43 0Z' fill='url%28%23h%29'/%3E%3Cpath d='M56 0C58 13 45 22 40 40L28 40C32 25 44 14 43 0Z' fill='url%28%23b%29'/%3E%3C/g%3E%3Cg filter='url%28%23t%29'%3E%3Cpath d='M4 0C2 13 15 22 20 40L24.1 40C19.4 23 6.8 13.3 8.4 0Z' fill='%23c21a2e'/%3E%3Cpath d='M8.3 0C6.6 13.3 19.3 23 24 40L28 40C23.7 24 11.4 13.7 12.7 0Z' fill='%231f3f9e'/%3E%3Cpath d='M12.6 0C11.2 13.7 23.6 24 27.9 40L32 40C28 25 16 14 17 0Z' fill='%23c21a2e'/%3E%3Cpath d='M4 0C2 13 15 22 20 40L32 40C28 25 16 14 17 0Z' fill='url%28%23h%29'/%3E%3Cpath d='M4 0C2 13 15 22 20 40L32 40C28 25 16 14 17 0Z' fill='url%28%23a%29'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  filter: drop-shadow(0 2px 2px rgba(20, 8, 2, 0.55));
+  pointer-events: none;
+}
+
+@media (max-width: 640px) {
+  html:not([data-p-cintas="no"]) .tg-ficha:is(.is-oro, .is-plata) .tg-ficha-pie::before {
+    top: -6px;
+    left: 2px;
+    width: 50px;
+  }
+}
+/* ========================= fin de la prueba (banditas) ==================== */
+
+/* ==========================================================================
+   PRUEBA (exploratoria) · banditas, VARIANTE B: tela más real
+   Pisa el dibujo de la variante A (el bloque de arriba, que queda intacto):
+   cintas más anchas, bordes apenas ondulados, pliegues con luz y brillo
+   satinado, trama acanalada y sombra de contacto sobre la foto y la placa.
+   La medalla se corre 6 px (4 en el celu) para que la V entre en la placa.
+   Solo se aplica con "cintas": "b" en lib/pruebas.js (por defecto va la A).
+   PARA RETIRARLA: borrar este bloque entero.
+   PARA QUITAR LAS BANDITAS: borrar también el bloque de la variante A.
+   ========================================================================== */
+html[data-p-cintas="b"] .tg-ficha:is(.is-oro, .is-plata) .tg-ficha-pie {
+  padding-left: 18px;
+}
+
+html[data-p-cintas="b"] .tg-ficha:is(.is-oro, .is-plata) .tg-ficha-pie::before {
+  top: -12px;
+  left: 2px;
+  width: 80px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 46' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cfilter id='t' x='-5%25' y='-5%25' width='110%25' height='110%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.05 .11' numOctaves='2' seed='11' result='w'/%3E%3CfeDisplacementMap in='SourceGraphic' in2='w' scale='1.9' xChannelSelector='R' yChannelSelector='G' result='c'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.07 .16' numOctaves='2' seed='4' result='p'/%3E%3CfeGaussianBlur in='p' stdDeviation='1' result='pb'/%3E%3CfeDiffuseLighting in='pb' surfaceScale='4.5' diffuseConstant='1.42' lighting-color='%23fff' result='l'%3E%3CfeDistantLight azimuth='225' elevation='58'/%3E%3C/feDiffuseLighting%3E%3CfeBlend in='c' in2='l' mode='multiply' result='m'/%3E%3CfeSpecularLighting in='pb' surfaceScale='4.5' specularConstant='.4' specularExponent='14' lighting-color='%23fff' result='s'%3E%3CfeDistantLight azimuth='225' elevation='58'/%3E%3C/feSpecularLighting%3E%3CfeComposite in='m' in2='s' operator='arithmetic' k1='0' k2='1' k3='.55' k4='0' result='ms'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.3 .6' numOctaves='2' seed='7' result='n'/%3E%3CfeColorMatrix in='n' type='matrix' values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .6 0 0 0 -.26' result='g'/%3E%3CfeMerge result='all'%3E%3CfeMergeNode in='ms'/%3E%3CfeMergeNode in='g'/%3E%3C/feMerge%3E%3CfeComposite in='all' in2='c' operator='in'/%3E%3C/filter%3E%3Cpattern id='h' width='2' height='2' patternUnits='userSpaceOnUse' patternTransform='rotate%28-27%29'%3E%3Crect width='2' height='.9' fill='%23fff' fill-opacity='.13'/%3E%3Crect y='.9' width='2' height='.35' fill='%23000' fill-opacity='.16'/%3E%3C/pattern%3E%3Cpattern id='k' width='2' height='2' patternUnits='userSpaceOnUse' patternTransform='rotate%2827%29'%3E%3Crect width='2' height='.9' fill='%23fff' fill-opacity='.13'/%3E%3Crect y='.9' width='2' height='.35' fill='%23000' fill-opacity='.16'/%3E%3C/pattern%3E%3ClinearGradient id='a' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23000' stop-opacity='0.5'/%3E%3Cstop offset='0.12' stop-color='%23000' stop-opacity='0.12'/%3E%3Cstop offset='0.3' stop-color='%23fff' stop-opacity='0.2'/%3E%3Cstop offset='0.5' stop-color='%23000' stop-opacity='0.22'/%3E%3Cstop offset='0.66' stop-color='%23fff' stop-opacity='0.1'/%3E%3Cstop offset='0.82' stop-color='%23000' stop-opacity='0.3'/%3E%3Cstop offset='1' stop-color='%23000' stop-opacity='0.55'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23000' stop-opacity='0.5'/%3E%3Cstop offset='0.16' stop-color='%23fff' stop-opacity='0.14'/%3E%3Cstop offset='0.38' stop-color='%23000' stop-opacity='0.26'/%3E%3Cstop offset='0.56' stop-color='%23fff' stop-opacity='0.16'/%3E%3Cstop offset='0.8' stop-color='%23000' stop-opacity='0.34'/%3E%3Cstop offset='1' stop-color='%23000' stop-opacity='0.58'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg filter='url%28%23t%29'%3E%3Cpath d='M77 -2C80 15 59 27 53 48L47.3 48C53.3 27.9 73.7 15.3 71 -2Z' fill='%23bd162c'/%3E%3Cpath d='M71.2 -2C73.9 15.3 53.5 27.9 47.5 48L39.5 48C45.5 29.1 65.1 15.7 62.8 -2Z' fill='%231d3c98'/%3E%3Cpath d='M63 -2C65.3 15.7 45.7 29.1 39.7 48L34 48C40 30 59 16 57 -2Z' fill='%23bd162c'/%3E%3Cpath d='M71.2 -2C74 15.3 53.5 27.9 47.5 48L47.1 48C53.1 27.9 73.4 15.3 70.8 -2Z' fill='%23000' fill-opacity='.22'/%3E%3Cpath d='M63.2 -2C65.6 15.7 45.9 29.1 39.9 48L39.5 48C45.5 29.1 65 15.7 62.8 -2Z' fill='%23000' fill-opacity='.22'/%3E%3Cpath d='M77 -2C80 15 59 27 53 48L34 48C40 30 59 16 57 -2Z' fill='url%28%23k%29'/%3E%3Cpath d='M77 -2C80 15 59 27 53 48L34 48C40 30 59 16 57 -2Z' fill='url%28%23b%29'/%3E%3Cpath d='M77 -2C80 15 59 27 53 48L52 48C58 27.1 79 15.1 76 -2Z' fill='%23000' fill-opacity='.28'/%3E%3Cpath d='M58 -2C60 15.9 41 29.9 35 48L34 48C40 30 59 16 57 -2Z' fill='%23000' fill-opacity='.28'/%3E%3Cpath d='M3 -2C0 15 21 27 27 48L32.7 48C26.7 27.9 6.3 15.3 9 -2Z' fill='%23bd162c'/%3E%3Cpath d='M8.8 -2C6.1 15.3 26.5 27.9 32.5 48L40.5 48C34.5 29.1 14.9 15.7 17.2 -2Z' fill='%231d3c98'/%3E%3Cpath d='M17 -2C14.7 15.7 34.3 29.1 40.3 48L46 48C40 30 21 16 23 -2Z' fill='%23bd162c'/%3E%3Cpath d='M8.8 -2C6 15.3 26.5 27.9 32.5 48L32.9 48C26.9 27.9 6.6 15.3 9.2 -2Z' fill='%23000' fill-opacity='.22'/%3E%3Cpath d='M16.8 -2C14.4 15.7 34.1 29.1 40.1 48L40.5 48C34.5 29.1 15 15.7 17.2 -2Z' fill='%23000' fill-opacity='.22'/%3E%3Cpath d='M3 -2C0 15 21 27 27 48L46 48C40 30 21 16 23 -2Z' fill='url%28%23h%29'/%3E%3Cpath d='M3 -2C0 15 21 27 27 48L46 48C40 30 21 16 23 -2Z' fill='url%28%23a%29'/%3E%3Cpath d='M3 -2C0 15 21 27 27 48L27.9 48C21.9 27.1 1.1 15.1 4 -2Z' fill='%23000' fill-opacity='.28'/%3E%3Cpath d='M22 -2C19.9 15.9 39 29.9 45 48L46 48C40 30 21 16 23 -2Z' fill='%23000' fill-opacity='.28'/%3E%3C/g%3E%3C/svg%3E");
+  filter: drop-shadow(0 1px 0.6px rgba(8, 4, 1, 0.55)) drop-shadow(1px 4px 4px rgba(8, 4, 1, 0.42));
+}
+
+@media (max-width: 640px) {
+  html[data-p-cintas="b"] .tg-ficha:is(.is-oro, .is-plata) .tg-ficha-pie {
+    padding-left: 12px;
+  }
+
+  html[data-p-cintas="b"] .tg-ficha:is(.is-oro, .is-plata) .tg-ficha-pie::before {
+    top: -10px;
+    left: 1px;
+    width: 60px;
+  }
+}
+/* ===================== fin de la prueba (banditas, variante B) ============ */
+
+/* Podio de 4 fotos en pantallas medianas: en 3 columnas quedaba una foto
+   sola en la segunda fila. Hasta que entran las 4 en un renglón, van 2 y 2. */
+@media (min-width: 641px) and (max-width: 1129px) {
+  .tg-podio:has(> :nth-child(4):last-child) {
+    grid-template-columns: repeat(2, minmax(0, 420px));
+  }
+}
