@@ -44,6 +44,9 @@ import "./secciones/pantalla-grande.css";
 import "./secciones/oscuro.css";
 import "./secciones/reservas.css";
 import "./secciones/liviano-celu.css";
+import "./secciones/reservas-pulido.css";
+import "./secciones/torneos-pulido.css";
+import "./secciones/pruebas.css";
 
 import { getClubConfig } from "../lib/clubConfigServer";
 import { getSiteContent } from "../lib/siteContentServer";
@@ -56,6 +59,7 @@ import { todayInClub } from "../lib/booking";
 import { FAQS } from "../data/faq";
 import HeroVideo from "../components/HeroVideo";
 import Navidad from "../components/Navidad";
+import { esNavidad, mascotaNavidad } from "../lib/navidad";
 
 export const metadata = {
   alternates: { canonical: "/" },
@@ -98,8 +102,14 @@ export const viewport = {
 };
 
 export default async function Home() {
-  // Decoración navideña: se apaga sola el 6 de enero (la home se regenera cada 5 min).
-  const navidad = todayInClub() < "2027-01-06";
+  // Modo navideño: se prende y se apaga en lib/navidad.js (la home se
+  // regenera cada 5 min, así que se va sola el día que vence).
+  const navidad = esNavidad();
+  const mascotaHero = mascotaNavidad("lentes-hero") || {
+    src: "/img/mascotas/muzzaguito-lentes-hero.webp",
+    width: 720,
+    height: 657,
+  };
   const [config, { photos, location }, menu, openTournaments] = await Promise.all([
     getClubConfig(),
     getSiteContent(),
@@ -198,7 +208,7 @@ export default async function Home() {
           {/* La mascota se asoma detrás del tablero y pisa la cinta. */}
           <div className="hero-night-visual" aria-hidden="true">
             <div className="hero-mascot-ring" />
-            <HeroMascot src="/img/mascotas/muzzaguito-lentes-hero.webp" width={720} height={657} />
+            <HeroMascot src={mascotaHero.src} width={mascotaHero.width} height={mascotaHero.height} />
           </div>
 
           <dl className="hero-stats">
@@ -228,7 +238,9 @@ export default async function Home() {
 
       <div className="ticker" aria-hidden="true">
         <div className="ticker-track">
-          {[0, 1].map((k) => (
+          {/* Cuatro copias: con dos, en pantallas de más de ~2000 px se veía
+              el final de la tira antes de reiniciar. */}
+          {[0, 1, 2, 3].map((k) => (
             <div className="ticker-group" key={k}>
               {(navidad ? ["🎄 Felices fiestas", ...TICKER_ITEMS] : TICKER_ITEMS).map((t) => (
                 <span key={t} className="ticker-item">

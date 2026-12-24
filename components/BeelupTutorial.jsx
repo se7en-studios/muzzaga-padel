@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePrueba } from "../lib/usePrueba";
 
 // Tutorial "Cómo ver tu partido en Beelup", paso a paso.
 // Los pasos copian la pantalla real de Beelup: Club → Cancha → Día →
@@ -48,6 +49,104 @@ const PASOS = [
     foco: "ver",
   },
 ];
+
+// PRUEBA "demo" = "fiel" (lib/pruebas.js): los mismos seis pasos, con los
+// textos de los campos como están en Beelup y la pantallita dibujada como
+// su versión de celular (campos apilados, desplegable abierto en el paso).
+const PASOS_FIEL = [
+  PASOS[0],
+  {
+    titulo: "Elegí el club",
+    texto: "En el primer campo buscá y elegí MUZZAGA PADEL.",
+    foco: "club",
+  },
+  {
+    titulo: "Elegí la cancha",
+    texto: "En “Elegí la cancha” vas a ver las dos del club: EL TANO y LA VASCA.",
+    foco: "cancha",
+  },
+  {
+    titulo: "Elegí la fecha",
+    texto: "En “Elegí la fecha”: HOY, AYER o el día en que jugaste.",
+    foco: "dia",
+  },
+  {
+    titulo: "Elegí el horario",
+    texto: "En “Elegí el horario” aparecen rangos, como “20:00 a 21:40”. Elegí el que incluya la hora de tu turno.",
+    foco: "horario",
+  },
+  PASOS[5],
+];
+
+// Beelup lista el horario en rangos de 1 h 40 cada 15 minutos ("0:00 a
+// 1:40", "0:15 a 1:55"…). Tres de ejemplo; el del medio queda elegido.
+const HORARIOS_MOCK = ["20:00 a 21:40", "20:15 a 21:55", "20:30 a 22:10"];
+
+function camposFiel() {
+  const horas = HORARIOS_MOCK;
+  return [
+    { key: "club", vacio: "Club", valor: "MUZZAGA PADEL" },
+    { key: "cancha", vacio: "Elegí la cancha", valor: "EL TANO", ops: ["EL TANO", "LA VASCA"] },
+    // Los días anteriores van como renglones grises: no se inventan fechas.
+    { key: "dia", vacio: "Elegí la fecha", valor: "HOY", ops: ["HOY", "AYER", null, null] },
+    { key: "horario", vacio: "Elegí el horario", valor: horas[1], ops: horas },
+  ];
+}
+
+function PantallitaFiel({ foco, paso }) {
+  const campos = camposFiel();
+  const idxFoco = campos.findIndex((c) => c.key === foco);
+  const llenos = foco === "ver" ? campos.length : idxFoco;
+  return (
+    <div className="bt-mock bt-fiel" aria-hidden="true">
+      <span className="bt-fiel-bar">
+        <img src={ICON} alt="" width={16} height={17} />
+        <span className="bt-fiel-marca">
+          Bee<i>lup</i>
+        </span>
+        <span className="bt-fiel-menu" />
+      </span>
+      <span className="bt-fiel-tit">Reviví tu partido</span>
+      <span className="bt-fiel-campos">
+        {campos.map((c, i) => {
+          const activo = c.key === foco;
+          const lleno = i < llenos || activo;
+          return (
+            <span
+              key={c.key}
+              className={`bt-fcampo bt-f-${c.key}${activo ? " is-foco" : ""}${lleno ? "" : " is-vacio"}`}
+            >
+              <b>{activo ? <Tipeo texto={c.valor} /> : lleno ? c.valor : c.vacio}</b>
+              {activo && c.ops ? (
+                <span className="bt-fops">
+                  {c.ops.map((o, k) =>
+                    o ? (
+                      <span key={o} className={o === c.valor ? "is-el" : ""}>
+                        {o}
+                      </span>
+                    ) : (
+                      <span key={k} className="is-raya" />
+                    ),
+                  )}
+                </span>
+              ) : null}
+              {activo ? <span className="bt-dedo">👆</span> : null}
+            </span>
+          );
+        })}
+        <span className={`bt-fver${foco === "ver" ? " is-foco" : ""}`}>
+          Ver video
+          <svg viewBox="0 0 24 24" width="13" height="13">
+            <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" strokeWidth="2.4" />
+            <path d="M10 8v8l6-4z" fill="currentColor" />
+          </svg>
+          {foco === "ver" ? <span className="bt-dedo">👆</span> : null}
+        </span>
+      </span>
+      <span className="bt-mock-paso">{paso}/6</span>
+    </div>
+  );
+}
 
 /** Texto (también lo usa el buscador de la tarjeta) que se escribe letra por letra (el lector de pantalla lee el entero). */
 export function Tipeo({ texto }) {
@@ -113,6 +212,8 @@ function Pantallita({ foco, paso }) {
 }
 
 export default function BeelupTutorial({ href }) {
+  const fiel = usePrueba("demo") === "fiel";
+  const pasos = fiel ? PASOS_FIEL : PASOS;
   const dialogRef = useRef(null);
   const trackRef = useRef(null);
   const [actual, setActual] = useState(0);
@@ -198,9 +299,13 @@ export default function BeelupTutorial({ href }) {
           </div>
 
           <ol className="bt-track" ref={trackRef}>
-            {PASOS.map((p, i) => (
+            {pasos.map((p, i) => (
               <li key={p.titulo} className={`bt-slide${i === actual ? " is-act" : ""}`} data-i={i} aria-label={`Paso ${i + 1} de ${PASOS.length}`}>
-                <Pantallita foco={p.foco} paso={i + 1} />
+                {fiel && p.foco !== "abrir" ? (
+                  <PantallitaFiel foco={p.foco} paso={i + 1} />
+                ) : (
+                  <Pantallita foco={p.foco} paso={i + 1} />
+                )}
                 <span className="bt-num">Paso {i + 1}</span>
                 <h3 className="bt-tit">{p.titulo}</h3>
                 <p className="bt-txt">{p.texto}</p>

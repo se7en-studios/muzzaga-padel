@@ -10,6 +10,8 @@ import { OG_BASE, clubJsonLd } from "../lib/pageMeta";
 import { getSiteContent } from "../lib/siteContentServer";
 import { getClubConfig } from "../lib/clubConfigServer";
 import { getOpenTournaments } from "../lib/tournamentServer";
+import { atributosPruebas } from "../lib/pruebas";
+import PruebasPanel from "../components/PruebasPanel";
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -78,7 +80,7 @@ export default async function RootLayout({ children }) {
     getOpenTournaments(),
   ]);
   return (
-    <html lang="es-AR" className={`${poppins.variable} ${jetbrainsMono.variable} ${barlowCondensed.variable}`}>
+    <html lang="es-AR" {...atributosPruebas()} className={`${poppins.variable} ${jetbrainsMono.variable} ${barlowCondensed.variable}`}>
       <head>
         <script
           type="application/ld+json"
@@ -93,6 +95,8 @@ export default async function RootLayout({ children }) {
         <ServiceWorkerRegister />
         <InstallPrompt />
         <Analytics />
+        {/* Panel para comparar pruebas de diseño: solo en localhost. */}
+        {process.env.NODE_ENV === "development" && <PruebasPanel />}
       </body>
     </html>
   );

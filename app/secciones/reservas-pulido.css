@@ -1,0 +1,459 @@
+/* reservas-pulido: se carga última en la home (app/page.js). No depende del
+   modo navideño: vale todo el año.
+   - Fondo de la sección: trazos grandes de una cancha en perspectiva, en vez
+     de la cuadrícula general de la página.
+   - Tira de días: un solo sistema de estados (libres, lleno, cerrado) en el
+     renglón de abajo; "finde" es una marca chica arriba.
+   - Encabezado del día: los libres como dato de texto, sin píldora.
+   - Acceso rápido "próximo turno libre": un marcador con hora y cancha. */
+
+/* ==========================================================================
+   FONDO · la cancha en perspectiva
+   Un solo dibujo, grande y recortado por la sección (no se repite): fondo,
+   red, líneas de saque y el cristal del fondo. Tapa la cuadrícula del body
+   y se funde arriba y abajo para no cortar con las secciones vecinas.
+   Va en z-index 0: debajo del contenido (.container está en 2).
+   ========================================================================== */
+#turnos::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-color: var(--color-canvas);
+  background-image:
+    radial-gradient(900px 520px at 82% 12%, rgba(35, 80, 214, 0.07), transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1330 760' fill='none' stroke='%232350d6' stroke-linecap='round'%3E%3Cg stroke-opacity='.16' stroke-width='2.6'%3E%3Cpath d='M430 90H900M430 90L-60 760M900 90L1390 760M371.5 170H958.5M115.5 520H1214.5M665 170V520'/%3E%3Cpath d='M276 300H1054' stroke-width='4.5' stroke-opacity='.2'/%3E%3C/g%3E%3Cg stroke-opacity='.11' stroke-width='1.3'%3E%3Cpath d='M430 90V8H900V90M547 8V90M665 8V90M782 8V90M276 300V262H1054V300'/%3E%3C/g%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position:
+    0 0,
+    right -240px top 24px;
+  background-size:
+    auto,
+    1330px auto;
+  mask-image: linear-gradient(180deg, transparent 0, #000 90px, #000 calc(100% - 130px), transparent 100%);
+}
+
+@media (max-width: 768px) {
+  #turnos::before {
+    background-position:
+      0 0,
+      right -330px top 10px;
+    background-size:
+      auto,
+      860px auto;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  #turnos::before {
+    background-image:
+      radial-gradient(900px 520px at 82% 12%, rgba(110, 150, 255, 0.1), transparent 70%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1330 760' fill='none' stroke='%239db8ff' stroke-linecap='round'%3E%3Cg stroke-opacity='.17' stroke-width='2.6'%3E%3Cpath d='M430 90H900M430 90L-60 760M900 90L1390 760M371.5 170H958.5M115.5 520H1214.5M665 170V520'/%3E%3Cpath d='M276 300H1054' stroke-width='4.5' stroke-opacity='.22'/%3E%3C/g%3E%3Cg stroke-opacity='.12' stroke-width='1.3'%3E%3Cpath d='M430 90V8H900V90M547 8V90M665 8V90M782 8V90M276 300V262H1054V300'/%3E%3C/g%3E%3C/svg%3E");
+  }
+}
+
+/* ==========================================================================
+   TIRA DE DÍAS · un solo sistema
+   Cada tarjeta tiene tres renglones que no se mueven: día, número y estado.
+   El estado es el dato principal y va siempre abajo, con el mismo formato:
+     N libres  ·  Lleno (tachado)  ·  Cerrado (con cruz y rayado).
+   "Finde" es una marca en la esquina de arriba: ya no comparte renglón con
+   el nombre del día.
+   ========================================================================== */
+.booking-date-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-basis: 86px;
+  padding: 20px 0 0;
+}
+
+.booking-date-day {
+  line-height: 1.2;
+}
+
+.booking-date-num {
+  margin: 3px 0 7px;
+}
+
+/* El mes queda para el lector de pantalla cuando hay un estado que mostrar
+   (lo mismo que antes hacían "con-libres" y "is-closed"). */
+.booking-date-btn:not(.con-libres):not(.is-closed) .booking-date-month {
+  margin-bottom: 9px;
+}
+
+.booking-date-finde {
+  position: absolute;
+  top: 5px;
+  left: 0;
+  right: 0;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: var(--color-accent-orange-text, #a8430a);
+}
+
+.booking-date-estado {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 3px;
+  width: 100%;
+  margin-top: auto;
+  padding: 5px 2px 6px;
+  border-top: 1px solid var(--color-hairline-strong);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.booking-date-estado b {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+
+.booking-date-estado.is-libres {
+  color: #0b5d3b;
+  background: rgba(22, 163, 74, 0.07);
+}
+
+.booking-date-estado.is-lleno {
+  color: #5c6068;
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+}
+
+/* Cerrado: cruz + palabra + rayado de la tarjeta. Tres señales, no una. */
+.booking-date-estado.is-cerrado {
+  align-items: center;
+  gap: 4px;
+  color: #50545c;
+}
+
+.booking-date-estado.is-cerrado::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  background:
+    linear-gradient(45deg, transparent 43%, currentColor 43% 57%, transparent 57%),
+    linear-gradient(-45deg, transparent 43%, currentColor 43% 57%, transparent 57%);
+}
+
+/* Antes el día cerrado y el número del día lleno iban con opacidad (el
+   texto perdía contraste): ahora son grises con nombre propio. */
+.booking-date-btn.is-closed:not(.active) {
+  opacity: 1;
+}
+
+.booking-date-btn.is-closed:not(.active) .booking-date-day,
+.booking-date-btn.is-closed:not(.active) .booking-date-num,
+.booking-date-btn.is-lleno:not(.active) .booking-date-num {
+  color: #5c6068;
+  opacity: 1;
+}
+
+/* Elegido: la tarjeta es la cancha azul; el estado, una banda oscura. */
+.booking-date-btn.active .booking-date-finde {
+  color: #e4fb5a;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+.booking-date-btn.active .booking-date-estado {
+  color: #e4fb5a;
+  background: rgba(7, 14, 44, 0.62);
+  border-top-color: rgba(255, 255, 255, 0.28);
+}
+
+.booking-date-btn.active .booking-date-estado.is-lleno,
+.booking-date-btn.active .booking-date-estado.is-cerrado {
+  color: #ffffff;
+}
+
+.booking-date-btn.active .booking-date-num {
+  opacity: 1;
+}
+
+@media (prefers-color-scheme: dark) {
+  .booking-date-estado {
+    border-top-color: rgba(255, 255, 255, 0.12);
+  }
+
+  .booking-date-estado.is-libres {
+    color: #86efac;
+    background: rgba(34, 197, 94, 0.1);
+  }
+
+  .booking-date-estado.is-lleno,
+  .booking-date-estado.is-cerrado,
+  .booking-date-btn.is-closed:not(.active) .booking-date-day,
+  .booking-date-btn.is-closed:not(.active) .booking-date-num,
+  .booking-date-btn.is-lleno:not(.active) .booking-date-num {
+    color: #a9adb6;
+  }
+
+  .booking-date-btn.active .booking-date-estado {
+    color: #e4fb5a;
+    background: rgba(7, 14, 44, 0.62);
+  }
+
+  .booking-date-btn.active .booking-date-estado.is-lleno,
+  .booking-date-btn.active .booking-date-estado.is-cerrado {
+    color: #ffffff;
+  }
+}
+
+/* ==========================================================================
+   ENCABEZADO DEL DÍA · los libres como dato de texto
+   "HOY, JUEVES 24 DE DICIEMBRE  |  3 TURNOS LIBRES": misma letra y mismo
+   renglón que el día, separados por una raya. Sin píldora ni punto.
+   ========================================================================== */
+.booking-dia-resumen {
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin: 6px 0 16px;
+}
+
+.booking-dia-titulo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  margin: 0;
+}
+
+.booking-dia-libres,
+.booking-dia-libres.is-cero,
+.booking-dia-libres.is-cargando {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 14px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-family: var(--font-display, inherit);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: #0b6b43;
+}
+
+.booking-dia-libres b {
+  font-weight: 800;
+  margin-right: -9px;
+}
+
+.booking-dia-libres.is-cero,
+.booking-dia-libres.is-cargando {
+  color: var(--color-muted);
+}
+
+/* La raya que separa el día del dato (antes era el punto verde). */
+.booking-dia-libres::before,
+.booking-dia-libres.is-cero::before,
+.booking-dia-libres.is-cargando::before {
+  align-self: center;
+  width: 2px;
+  height: 16px;
+  border-radius: 1px;
+  background: var(--color-hairline-strong);
+  box-shadow: none;
+  animation: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  .booking-dia-libres {
+    background: none;
+    border: 0;
+    color: #7ee2a8;
+  }
+
+  .booking-dia-libres.is-cero,
+  .booking-dia-libres.is-cargando {
+    color: var(--color-muted);
+  }
+
+  .booking-dia-libres::before,
+  .booking-dia-libres.is-cero::before,
+  .booking-dia-libres.is-cargando::before {
+    background: rgba(255, 255, 255, 0.22);
+    box-shadow: none;
+  }
+}
+
+/* ==========================================================================
+   ACCESO RÁPIDO · "próximo turno libre"
+   Un marcador del sistema de reservas (azul noche, hora en verde pelota,
+   como el tablero del precio): rótulo chico, la hora y la cancha como
+   datos, y "Tomar" como la acción. Hace lo mismo que antes: toma ese turno.
+   ========================================================================== */
+.booking-dia-primero,
+.booking-dia-primero:hover:not(:disabled) {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    "rotulo accion"
+    "datos accion";
+  align-items: center;
+  justify-content: stretch;
+  column-gap: 20px;
+  row-gap: 3px;
+  min-height: 58px;
+  padding: 9px 10px 9px 16px;
+  border-radius: 14px;
+  border: 1px solid #22348a;
+  background-color: #0b122e;
+  background-image: linear-gradient(135deg, #14215a 0%, #0b122e 100%);
+  color: #ffffff;
+  text-align: left;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 14px 26px -18px rgba(13, 22, 56, 0.85);
+}
+
+.booking-dia-primero:disabled {
+  opacity: 0.62;
+}
+
+.bdp-rotulo {
+  grid-area: rotulo;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.76);
+}
+
+.bdp-datos {
+  grid-area: datos;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-family: var(--font-display, inherit);
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.bdp-hora {
+  font-size: 26px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+  color: #e4fb5a;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+}
+
+.bdp-cancha {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #ffffff;
+}
+
+.bdp-buscando {
+  font-size: 17px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.76);
+}
+
+.bdp-accion {
+  grid-area: accion;
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: #2350d6;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  transition: background-color var(--t-hover, 160ms) var(--ease, ease);
+}
+
+.booking-dia-primero:hover:not(:disabled) .bdp-accion {
+  background: #2f5fe6;
+}
+
+.booking-dia-primero:focus-visible {
+  outline: 3px solid #2350d6;
+  outline-offset: 3px;
+}
+
+@media (max-width: 640px) {
+  .booking-dia-nombre,
+  .booking-dia-libres,
+  .booking-dia-libres.is-cero,
+  .booking-dia-libres.is-cargando {
+    font-size: 18px;
+  }
+
+  .booking-dia-primero {
+    justify-content: stretch;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .booking-dia-primero,
+  .booking-dia-primero:hover:not(:disabled) {
+    color: #ffffff;
+    border-color: rgba(140, 170, 255, 0.4);
+    background-color: #0b122e;
+    background-image: linear-gradient(135deg, #1a2a6e 0%, #0d1638 100%);
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+      0 14px 26px -18px rgba(0, 0, 0, 0.9);
+  }
+
+  .booking-dia-primero:focus-visible {
+    outline-color: #a9c0ff;
+  }
+}
+
+/* ==========================================================================
+   PRUEBA · cancha "dos": otra cancha decorativa hacia la izquierda
+   (lib/pruebas.js, clave "cancha"). Solo en compu: la segunda va más abajo y
+   a la izquierda, un poco más chica, como la cancha de al lado. En el celu
+   queda una sola, igual que antes. Es el mismo dibujo de fondo: no agrega
+   nada reservable ni recibe clics. Para retirarla se borra este bloque.
+   ========================================================================== */
+@media (min-width: 769px) {
+  html[data-p-cancha="dos"] #turnos::before {
+    background-image:
+      radial-gradient(900px 520px at 82% 12%, rgba(35, 80, 214, 0.07), transparent 70%),
+      radial-gradient(760px 480px at 10% 62%, rgba(35, 80, 214, 0.05), transparent 70%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1330 760' fill='none' stroke='%232350d6' stroke-linecap='round'%3E%3Cg stroke-opacity='.16' stroke-width='2.6'%3E%3Cpath d='M430 90H900M430 90L-60 760M900 90L1390 760M371.5 170H958.5M115.5 520H1214.5M665 170V520'/%3E%3Cpath d='M276 300H1054' stroke-width='4.5' stroke-opacity='.2'/%3E%3C/g%3E%3Cg stroke-opacity='.11' stroke-width='1.3'%3E%3Cpath d='M430 90V8H900V90M547 8V90M665 8V90M782 8V90M276 300V262H1054V300'/%3E%3C/g%3E%3C/svg%3E"),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1330 760' fill='none' stroke='%232350d6' stroke-linecap='round'%3E%3Cg stroke-opacity='.16' stroke-width='2.6'%3E%3Cpath d='M430 90H900M430 90L-60 760M900 90L1390 760M371.5 170H958.5M115.5 520H1214.5M665 170V520'/%3E%3Cpath d='M276 300H1054' stroke-width='4.5' stroke-opacity='.2'/%3E%3C/g%3E%3Cg stroke-opacity='.11' stroke-width='1.3'%3E%3Cpath d='M430 90V8H900V90M547 8V90M665 8V90M782 8V90M276 300V262H1054V300'/%3E%3C/g%3E%3C/svg%3E");
+    background-position:
+      0 0,
+      0 0,
+      right -240px top 24px,
+      left -330px top 500px;
+    background-size:
+      auto,
+      auto,
+      1330px auto,
+      1080px auto;
+  }
+}
+
+@media (min-width: 769px) and (prefers-color-scheme: dark) {
+  html[data-p-cancha="dos"] #turnos::before {
+    background-image:
+      radial-gradient(900px 520px at 82% 12%, rgba(110, 150, 255, 0.1), transparent 70%),
+      radial-gradient(760px 480px at 10% 62%, rgba(110, 150, 255, 0.07), transparent 70%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1330 760' fill='none' stroke='%239db8ff' stroke-linecap='round'%3E%3Cg stroke-opacity='.17' stroke-width='2.6'%3E%3Cpath d='M430 90H900M430 90L-60 760M900 90L1390 760M371.5 170H958.5M115.5 520H1214.5M665 170V520'/%3E%3Cpath d='M276 300H1054' stroke-width='4.5' stroke-opacity='.22'/%3E%3C/g%3E%3Cg stroke-opacity='.12' stroke-width='1.3'%3E%3Cpath d='M430 90V8H900V90M547 8V90M665 8V90M782 8V90M276 300V262H1054V300'/%3E%3C/g%3E%3C/svg%3E"),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1330 760' fill='none' stroke='%239db8ff' stroke-linecap='round'%3E%3Cg stroke-opacity='.17' stroke-width='2.6'%3E%3Cpath d='M430 90H900M430 90L-60 760M900 90L1390 760M371.5 170H958.5M115.5 520H1214.5M665 170V520'/%3E%3Cpath d='M276 300H1054' stroke-width='4.5' stroke-opacity='.22'/%3E%3C/g%3E%3Cg stroke-opacity='.12' stroke-width='1.3'%3E%3Cpath d='M430 90V8H900V90M547 8V90M665 8V90M782 8V90M276 300V262H1054V300'/%3E%3C/g%3E%3C/svg%3E");
+  }
+}

@@ -943,3 +943,59 @@
     font-size: 15px;
   }
 }
+
+/* ==========================================================================
+   TABLERO ANGOSTO EN ESCRITORIO (ventana a media pantalla, 901 a ~1150 px)
+   En dos columnas el tablero queda en 365 a 430 px: las 4 placas por cancha
+   bajaban a ~40 px y el "14:00" (46 px) se pisaba con el de al lado y el
+   "+N" quedaba cortado. Se mide el ancho del tablero, no el de la ventana:
+   debajo de 400 px de cancha van 3 horarios (el "+N" cuenta desde el 3.º),
+   igual que en los celus angostos. El celu conserva sus propias reglas.
+   ========================================================================== */
+@media (min-width: 901px) {
+  .htab-cancha {
+    container: htab-cancha / inline-size;
+  }
+
+  @container htab-cancha (max-width: 400px) {
+    .htab .htab-horas > .htab-solo-ancho {
+      display: none;
+    }
+
+    .htab .htab-horas > .htab-solo-angosto {
+      display: list-item;
+    }
+
+    .htab .htab-fila {
+      grid-template-columns: 108px minmax(0, 1fr);
+      gap: 8px;
+    }
+
+    .htab .htab-hora {
+      font-size: 18px;
+    }
+  }
+
+  @container htab-cancha (max-width: 340px) {
+    .htab .htab-fila {
+      grid-template-columns: 100px minmax(0, 1fr);
+    }
+
+    .htab .htab-nombre-txt b {
+      font-size: 16px;
+    }
+
+    .htab .htab-hora {
+      font-size: 17px;
+    }
+  }
+}
+
+/* Mismo rango, encabezado: con el tablero en ~350 px la placa del precio
+   tapaba la punta de "Turnos libres". La aclaración del precio va en dos
+   renglones, como en el celu. */
+@media (min-width: 901px) and (max-width: 980px) {
+  .htab .htab-precio span {
+    max-width: 118px;
+  }
+}

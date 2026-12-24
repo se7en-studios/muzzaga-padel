@@ -6,6 +6,8 @@ import TorneosGallery from "../../components/TorneosGallery";
 import TournamentSignup from "../../components/TournamentSignup";
 import TorneosFx from "../../components/TorneosFx";
 import Mascota from "../../components/Mascota";
+import Navidad from "../../components/Navidad";
+import { esNavidad } from "../../lib/navidad";
 import { CLUB_INFO } from "../../data/club";
 import { pageMetadata } from "../../lib/pageMeta";
 import { getSiteContent } from "../../lib/siteContentServer";
@@ -30,6 +32,7 @@ export default async function TorneosPage() {
   ]);
   return (
     <>
+      {esNavidad() && <Navidad />}
       <SiteHeader />
       <main className="page-main tt-page">
         <PageCrumbs items={[{ label: "Torneos" }]} />
